@@ -183,11 +183,11 @@ function Categoria({
           <img
             src={img(imagem)}
             alt={legenda}
-            width={1400}
-            height={933}
+            width={1128}
+            height={752}
             loading="lazy"
             decoding="async"
-            className="h-[220px] w-full bg-paper-2 object-cover sm:h-[300px] lg:h-[360px]"
+            className="aspect-[3/2] h-auto w-full rounded-md bg-paper-2 object-cover"
           />
           <figcaption className="u-label mt-3 text-graphite">{legenda}</figcaption>
         </figure>
@@ -214,7 +214,7 @@ export function Catalogo() {
   return (
     <section id="catalogo" className="scroll-mt-16 pt-16 sm:pt-24">
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
-        <header className="reveal">
+        <header className="catalog-title reveal">
           <p className="u-label text-zg-ink">Catálogo</p>
           <div className="mt-5 grid gap-6 lg:grid-cols-12 lg:items-end">
             <h2 className="u-display text-[clamp(2.25rem,6vw,4.5rem)] lg:col-span-7">Modelos e preços.</h2>

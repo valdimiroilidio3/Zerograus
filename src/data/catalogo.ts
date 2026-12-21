@@ -27,7 +27,7 @@ export const categorias: Categoria[] = [
     num: "01",
     nome: "Calças",
     imagem: "images/calcas.jpg",
-    legenda: "Calça, khaki, xadrez e tervira",
+    legenda: "Secundária · Calças de uniforme cinzentas",
     resumo: "Cortes escolares em tecido liso, khaki, xadrez e tervira.",
   },
   {
@@ -35,7 +35,7 @@ export const categorias: Categoria[] = [
     num: "02",
     nome: "Saias",
     imagem: "images/saias.jpg",
-    legenda: "Saia lisa e saia xadrez",
+    legenda: "Primária · Saias lisas e em xadrez",
     resumo: "Saia, Saia Macacão, xadrez normal e xadrez com pregas.",
   },
   {
@@ -43,7 +43,7 @@ export const categorias: Categoria[] = [
     num: "03",
     nome: "Calções e bermudas",
     imagem: "images/calcotes.jpg",
-    legenda: "Calções ZG, E.F. e Bermuda ZG",
+    legenda: "Calções E.F. brancos · Escola Secundária S. Gabriel",
     resumo: "Calções escolares, calções de educação física e bermudas.",
   },
   {
@@ -51,7 +51,7 @@ export const categorias: Categoria[] = [
     num: "04",
     nome: "Camisas",
     imagem: "images/camisas.jpg",
-    legenda: "Manga curta e comprida, simples e bordadas",
+    legenda: "Secundária · Camisas de manga curta e comprida",
     resumo: "Camisa curta e comprida, versões simples e bordadas.",
   },
   {
@@ -59,7 +59,7 @@ export const categorias: Categoria[] = [
     num: "05",
     nome: "Fatos de treino",
     imagem: "images/treino.jpg",
-    legenda: "Fato de Treino e variantes bordadas",
+    legenda: "Primária · Fatos de treino escolares",
     resumo: "Fato de Treino, versão bordada e versão especial bordada.",
   },
   {
@@ -67,7 +67,7 @@ export const categorias: Categoria[] = [
     num: "06",
     nome: "Polos",
     imagem: "images/polos.jpg",
-    legenda: "Polo e polo bordada",
+    legenda: "Creche · Polos com gola em contraste",
     resumo: "Polo escolar simples e com bordado.",
   },
   {
@@ -75,7 +75,7 @@ export const categorias: Categoria[] = [
     num: "07",
     nome: "T-shirts desportivas",
     imagem: "images/tshirts.jpg",
-    legenda: "T-shirt de educação física",
+    legenda: "T-shirt E.F. branca · Escola Secundária S. Gabriel",
     resumo: "T-shirt de educação física com bordado.",
   },
   {
@@ -83,7 +83,7 @@ export const categorias: Categoria[] = [
     num: "08",
     nome: "Pulôveres",
     imagem: "images/puloveres.jpg",
-    legenda: "Pulôver simples e bordado",
+    legenda: "Secundária · Pulôveres com decote em V",
     resumo: "Pulôver escolar simples e com bordado.",
   },
   {
@@ -91,7 +91,7 @@ export const categorias: Categoria[] = [
     num: "09",
     nome: "Sapatos",
     imagem: "images/sapatos.jpg",
-    legenda: "Sapato escolar",
+    legenda: "Primária · Sapatos escolares pretos",
     resumo: "Sapato escolar em três grupos de preço.",
   },
   {
@@ -99,7 +99,7 @@ export const categorias: Categoria[] = [
     num: "10",
     nome: "Acessórios",
     imagem: "images/acessorios.jpg",
-    legenda: "Meia, gravata, gorro, luvas, cascol e cintos",
+    legenda: "Gravata, gorro, cinto e meias de uniforme",
     resumo: "Peças complementares com preço unitário.",
   },
 ];
