@@ -146,7 +146,7 @@ export function Hero() {
         <div className="campaign-photo">
           <img
             src={isPortrait ? portrait : uniforme}
-            alt="Três alunos com camisas brancas, gravatas, pulôver azul-marinho e saias xadrez."
+            alt="Três alunos com o emblema da escola bordado no peito das camisas brancas e do pulôver azul-marinho."
             fetchPriority="high"
             className="uniform"
           />
