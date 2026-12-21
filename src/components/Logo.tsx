@@ -1,13 +1,14 @@
-import logo from "../assets/images/logo.png";
+import simbolo from "../assets/images/zero-graus.svg";
+import "./Logo.css";
 
-export function Logo({ className }: { className: string }) {
+export function Logo({ variante = "nav" }: { variante?: "nav" | "intro" | "rodape" }) {
   return (
-    <img
-      src={logo}
-      alt="Zero Graus Serviços, EI — Prestação de serviços e uniformes"
-      width={478}
-      height={250}
-      className={`h-auto ${className}`}
-    />
+    <span className={`marca marca-${variante}`}>
+      <img src={simbolo} width="100" height="100" alt="" />
+      <span className="marca-nome">
+        Zero Graus
+        <span>Uniformes</span>
+      </span>
+    </span>
   );
 }

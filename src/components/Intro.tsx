@@ -68,17 +68,17 @@ export function Intro({ onTerminar }: { onTerminar: () => void }) {
     <div
       className={`intro fixed inset-0 z-[100] grid place-items-center ${sai ? "intro-out" : ""}`}
     >
-      <div className="intro-enter flex w-[min(76vw,21rem)] flex-col items-center">
-        <Logo className="w-44 sm:w-52" />
-        <div className="mt-12 w-full">
-          <div className="mb-3 flex items-baseline justify-between font-medium tracking-tight text-[#26272a]">
+      <div className="intro-enter flex w-[min(68vw,17rem)] flex-col items-center">
+        <Logo variante="intro" />
+        <div className="mt-14 w-full">
+          <div className="mb-3 flex items-baseline justify-between text-sm font-medium tracking-tight text-[#485467]">
             <span className="text-sm">Catálogo 2027</span>
-            <span aria-hidden="true" className="text-xl tabular-nums">
+            <span aria-hidden="true" className="tabular-nums text-ink">
               {progress}%
             </span>
           </div>
           <div
-            className="h-1 overflow-hidden rounded-full bg-black/10"
+            className="h-[3px] overflow-hidden rounded-full bg-black/10"
             role="progressbar"
             aria-label="A preparar o catálogo 2027"
             aria-valuenow={progress}

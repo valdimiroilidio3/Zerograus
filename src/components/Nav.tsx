@@ -21,13 +21,13 @@ export function Nav() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        rolou ? "border-b border-line bg-paper/92 backdrop-blur-md" : "border-b border-transparent"
+      className={`fixed inset-x-0 top-0 z-50 border-b bg-paper/85 backdrop-blur-xl transition-colors duration-300 ${
+        rolou ? "border-black/10" : "border-transparent"
       }`}
     >
       <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-6 px-5 sm:h-16 sm:px-8 lg:px-12">
-        <a href="#topo" className="flex items-center gap-2" aria-label="Zero Graus Uniformes — início">
-          <Logo className="w-24 sm:w-28" />
+        <a href="#topo" onClick={() => setAberto(false)} className="flex min-h-11 items-center" aria-label="Zero Graus Uniformes — início">
+          <Logo />
         </a>
 
         <nav aria-label="Principal" className="hidden items-center gap-8 md:flex">
@@ -35,7 +35,7 @@ export function Nav() {
             <a
               key={l.href}
               href={l.href}
-              className="relative py-1 text-[0.875rem] font-medium text-graphite transition-colors hover:text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-zg after:transition-transform after:duration-300 hover:after:scale-x-100"
+              className="relative py-1 text-[0.875rem] font-medium text-ink/75 transition-colors hover:text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-zg after:transition-transform after:duration-300 hover:after:scale-x-100"
             >
               {l.texto}
             </a>
@@ -67,6 +67,7 @@ export function Nav() {
 
       <div
         id="menu-mobile"
+        inert={!aberto}
         className={`overflow-hidden border-t border-line bg-paper transition-[max-height] duration-500 md:hidden ${
           aberto ? "max-h-80" : "max-h-0 border-t-transparent"
         }`}
