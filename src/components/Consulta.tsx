@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { categorias, faixasDisponiveis, mt, produtos } from "../data/catalogo";
+import { categorias, faixasDisponiveis, produtos } from "../data/catalogo";
+
+import { LinhaProduto } from "./Catalogo";
 
 const nomeCategoria = (id: string) => categorias.find((c) => c.id === id)?.nome ?? "";
 
@@ -11,10 +13,8 @@ export function Consulta() {
     const t = termo.trim().toLowerCase();
     return produtos.filter((p) => {
       const okTermo =
-        !t ||
-        p.nome.toLowerCase().includes(t) ||
-        nomeCategoria(p.categoria).toLowerCase().includes(t);
-      const okFaixa = !faixa || p.faixas.some((f) => f.label === faixa);
+        !t || p.nome.toLowerCase().includes(t) || nomeCategoria(p.categoria).toLowerCase().includes(t);
+      const okFaixa = !faixa || p.faixas.some((f) => f.label === faixa && f.price !== null);
       return okTermo && okFaixa;
     });
   }, [faixa, termo]);
@@ -30,13 +30,11 @@ export function Consulta() {
         <header className="reveal grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="u-label text-zg-ink">Tamanhos e preços</p>
-            <h2 className="u-display mt-5 text-[clamp(2.25rem,6vw,4.5rem)]">
-              Encontre a sua faixa.
-            </h2>
+            <h2 className="u-display mt-5 text-[clamp(2.25rem,6vw,4.5rem)]">Encontre a sua faixa.</h2>
           </div>
           <p className="max-w-[46ch] text-[0.975rem] leading-relaxed text-graphite lg:col-span-5">
-            Escolha uma faixa de tamanho ou pesquise um modelo. A lista reorganiza-se
-            imediatamente, apresentando sempre o preço associado à faixa correspondente.
+            Escolha uma faixa de tamanho ou pesquise um modelo. A lista reorganiza-se imediatamente. Os
+            tamanhos e preços em revisão devem ser confirmados com a loja.
           </p>
         </header>
 
@@ -131,8 +129,7 @@ export function Consulta() {
                 Nenhuma referência corresponde.
               </p>
               <p className="mx-auto mt-3 max-w-[46ch] text-[0.9375rem] text-graphite">
-                Experimente outro termo ou consulte todas as faixas de tamanho disponíveis na
-                tabela de 2027.
+                Experimente outro termo ou consulte todas as faixas de tamanho disponíveis na tabela de 2027.
               </p>
               <button
                 type="button"
@@ -144,64 +141,16 @@ export function Consulta() {
             </div>
           ) : (
             <ul>
-              {resultados.map((p) => {
-                const f = faixa ? p.faixas.find((x) => x.label === faixa) : undefined;
-                const valores = p.faixas.map((x) => x.price).filter((v): v is number => v !== null);
-                const min = valores.length ? Math.min(...valores) : null;
-                const max = valores.length ? Math.max(...valores) : null;
-
-                return (
-                  <li
-                    key={p.id}
-                    className="grid grid-cols-[1fr_auto] items-baseline gap-4 border-b border-line py-5 sm:gap-8"
-                  >
-                    <div className="min-w-0">
-                      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <span className="font-display text-[1.0625rem] font-semibold tracking-[-0.02em] text-ink sm:text-xl">
-                          {p.nome}
-                        </span>
-                        {p.variante && (
-                          <span className="u-label text-[0.6rem] text-graphite">{p.variante}</span>
-                        )}
-                      </p>
-                      <p className="u-label mt-1.5 text-[0.62rem] text-graphite">
-                        {nomeCategoria(p.categoria)}
-                        {f
-                          ? ` · ${f.label}`
-                          : p.faixas.length
-                            ? ` · ${p.faixas.map((x) => x.label).join(" · ")}`
-                            : " · Preço único"}
-                      </p>
-                    </div>
-
-                    <p className="shrink-0 text-right">
-                      {f ? (
-                        <span className="u-num text-xl font-medium text-zg-ink sm:text-2xl">
-                          {f.price === null ? "Por confirmar" : mt(f.price)}
-                        </span>
-                      ) : typeof p.preco === "number" ? (
-                        <span className="u-num text-xl font-medium text-zg-ink sm:text-2xl">
-                          {mt(p.preco)}
-                        </span>
-                      ) : min !== null && max !== null ? (
-                        <span className="u-num text-xl font-medium text-ink sm:text-2xl">
-                          {min === max ? mt(min) : `${mt(min)} – ${mt(max)}`}
-                        </span>
-                      ) : (
-                        <span className="u-label text-graphite">Por confirmar</span>
-                      )}
-                    </p>
-                  </li>
-                );
-              })}
+              {resultados.map((p) => (
+                <LinhaProduto key={p.id} p={p} consulta faixa={faixa} />
+              ))}
             </ul>
           )}
         </div>
 
         <p className="u-label mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-graphite">
-          <span className="h-1.5 w-1.5 rounded-full bg-zg-green" aria-hidden="true" />
-          Valores lidos na tabela oficial · <span className="text-zg-ink">Por confirmar</span>{" "}
-          indica linha ainda não transcrita
+          Selecione um modelo para consultar os grupos de tamanho. Preços por confirmar não entram nos
+          filtros.
         </p>
       </div>
     </section>

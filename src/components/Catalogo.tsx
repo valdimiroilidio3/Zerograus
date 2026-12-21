@@ -1,37 +1,34 @@
 import { useState } from "react";
-import {
-  categorias,
-  mt,
-  produtos,
-  resumoValidacao,
-  type Produto,
-} from "../data/catalogo";
+import { categorias, mt, produtos, resumoValidacao, type Produto } from "../data/catalogo";
 import { img } from "../data/imagens";
 import { useSecaoAtiva } from "../hooks/useReveal";
 
 const idsCategorias = categorias.map((c) => c.id);
 
-function Preco({ p }: { p: Produto }) {
-  if (typeof p.preco === "number") {
-    return <span className="u-num font-medium text-ink">{mt(p.preco)}</span>;
-  }
-  const valores = p.faixas.map((f) => f.price).filter((v): v is number => v !== null);
+function Preco({ grupos }: { grupos: Produto["faixas"] }) {
+  const valores = grupos.map((f) => f.price).filter((v): v is number => v !== null);
   if (!valores.length) {
     return <span className="u-label text-graphite">Por confirmar</span>;
   }
   const min = Math.min(...valores);
   const max = Math.max(...valores);
   return (
-    <span className="u-num font-medium text-ink">
-      {min === max ? mt(min) : `${mt(min)} – ${mt(max)}`}
-    </span>
+    <span className="u-num font-medium text-ink">{min === max ? mt(min) : `${mt(min)} – ${mt(max)}`}</span>
   );
 }
 
-function LinhaProduto({ p }: { p: Produto }) {
+export function LinhaProduto({
+  p,
+  consulta = false,
+  faixa,
+}: {
+  p: Produto;
+  consulta?: boolean;
+  faixa?: string | null;
+}) {
   const [aberto, setAberto] = useState(false);
-  const interativo = p.faixas.length > 0 || Boolean(p.nota);
-  const confirmado = p.status === "confirmado";
+  const detalhe = `${consulta ? "consulta" : "det"}-${p.id}`;
+  const grupos = faixa ? p.faixas.filter((f) => f.label === faixa) : p.faixas;
 
   const conteudo = (
     <>
@@ -39,122 +36,99 @@ function LinhaProduto({ p }: { p: Produto }) {
         <span className="font-display text-[1.0625rem] font-semibold tracking-[-0.02em] text-ink sm:text-xl">
           {p.nome}
         </span>
-        {p.variante && (
-          <span className="u-label rounded-full border border-line px-2 py-[3px] text-[0.6rem] text-graphite">
-            {p.variante}
+        {consulta && (
+          <span className="u-label text-graphite">
+            {faixa ?? categorias.find((c) => c.id === p.categoria)?.nome}
           </span>
         )}
-        {confirmado && (
-          <span
-            className="u-label flex items-center gap-1.5 text-[0.6rem] text-zg-green"
-            title="Valor lido na fonte oficial"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-zg-green" aria-hidden="true" />
-            Confirmado
-          </span>
-        )}
+        {p.pendencia && <span className="u-label text-zg-ink">Em revisão</span>}
       </span>
 
       <span className="flex items-center gap-4 sm:gap-6">
         <span className="text-right text-[0.9375rem] sm:text-lg">
-          <Preco p={p} />
+          <Preco grupos={grupos} />
         </span>
-        {interativo && (
-          <svg
-            width="12"
-            height="8"
-            viewBox="0 0 12 8"
-            aria-hidden="true"
-            className={`shrink-0 text-graphite transition-transform duration-500 ${
-              aberto ? "rotate-180" : ""
-            }`}
-          >
-            <path
-              d="M1 1.5 L6 6.5 L11 1.5"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        )}
+        <svg
+          width="12"
+          height="8"
+          viewBox="0 0 12 8"
+          aria-hidden="true"
+          className={`shrink-0 text-graphite transition-transform duration-500 ${aberto ? "rotate-180" : ""}`}
+        >
+          <path
+            d="M1 1.5 L6 6.5 L11 1.5"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </span>
     </>
   );
 
   return (
     <li className="border-b border-line">
-      {interativo ? (
-        <button
-          type="button"
-          onClick={() => setAberto((v) => !v)}
-          aria-expanded={aberto}
-          aria-controls={`det-${p.id}`}
-          className="group grid w-full grid-cols-[1fr_auto] items-baseline gap-4 py-5 text-left transition-colors duration-300 hover:bg-paper-2/70 sm:gap-8 sm:py-6"
-        >
-          {conteudo}
-        </button>
-      ) : (
-        <div className="grid grid-cols-[1fr_auto] items-baseline gap-4 py-5 sm:gap-8 sm:py-6">
-          {conteudo}
-        </div>
-      )}
-
-      {interativo && (
-        <div
-          id={`det-${p.id}`}
-          className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(.16,1,.3,1)] ${
-            aberto ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-          }`}
-        >
-          <div className="overflow-hidden">
-            <div className="fade-up pb-7">
-              {p.faixas.length > 0 && (
-                <dl
-                  className={`grid gap-px border border-line bg-line ${
-                    p.faixas.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"
-                  }`}
-                >
-                  {p.faixas.map((f) => (
-                    <div key={f.label} className="bg-paper px-5 py-4">
-                      <dt className="u-label text-graphite">{f.label}</dt>
-                      <dd
-                        className={`u-num mt-2 text-2xl font-medium tracking-tight ${
-                          f.price === null ? "text-graphite" : "text-zg-ink"
-                        }`}
-                      >
-                        {f.price === null ? "Por confirmar" : mt(f.price)}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-
-              {p.nota && (
-                <p className="mt-4 max-w-[70ch] border-l-2 border-zg pl-4 text-[0.9375rem] leading-relaxed text-graphite">
-                  {p.nota}
-                </p>
-              )}
-
-              {p.status === "pendente" && (
-                <div className="mt-4 max-w-[70ch] rounded-[2px] border border-dashed border-line bg-paper-2/70 px-5 py-4">
-                  <p className="u-label text-zg-ink">Preço por confirmar</p>
-                  <p className="mt-2 text-[0.9375rem] leading-relaxed text-graphite">
-                    Esta referência consta na tabela “Cotação 2027”, mas o valor não pôde ser lido
-                    na fonte fornecida. Nenhum número foi estimado nem substituído.
-                  </p>
-                </div>
-              )}
-            </div>
+      <button
+        type="button"
+        onClick={() => setAberto((v) => !v)}
+        aria-expanded={aberto}
+        aria-controls={detalhe}
+        className="group grid w-full sm:grid-cols-[1fr_auto] items-baseline gap-2 py-5 text-left transition-colors duration-300 hover:bg-paper-2/70 sm:gap-8 sm:py-6"
+      >
+        {conteudo}
+      </button>
+      <div
+        id={detalhe}
+        aria-hidden={!aberto}
+        className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(.16,1,.3,1)] ${
+          aberto ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="fade-up pb-7">
+            {(grupos.some((f) => f.price !== null) || p.categoria === "polos") && (
+              <dl
+                className={`grid gap-px border border-line bg-line ${
+                  grupos.length === 3 ? "sm:grid-cols-3" : grupos.length > 1 ? "sm:grid-cols-2" : ""
+                }`}
+              >
+                {grupos.map((f) => (
+                  <div key={f.label} className="bg-paper px-5 py-4">
+                    <dt className="u-label text-graphite">{f.label}</dt>
+                    <dd
+                      className={`u-num mt-2 text-2xl font-medium tracking-tight ${
+                        f.price === null ? "text-graphite" : "text-zg-ink"
+                      }`}
+                    >
+                      {f.price === null ? "Por confirmar" : mt(f.price)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {p.pendencia && (
+              <p className="mt-3 max-w-[70ch] border-l-2 border-zg pl-4 text-sm leading-relaxed text-graphite">
+                {p.pendencia}
+              </p>
+            )}
           </div>
         </div>
-      )}
+      </div>
     </li>
   );
 }
 
-function Categoria({ id, num, nome, imagem, legenda, resumo, indice }: {
+function Categoria({
+  id,
+  num,
+  nome,
+  imagem,
+  legenda,
+  resumo,
+  indice,
+}: {
   id: string;
   num: string;
   nome: string;
@@ -173,12 +147,10 @@ function Categoria({ id, num, nome, imagem, legenda, resumo, indice }: {
           <p className="u-label flex flex-wrap items-center gap-x-3 gap-y-1 text-zg-ink">
             <span className="u-num">{num}</span>
             <span className="h-px w-6 bg-zg" aria-hidden="true" />
-            {lista.length} referências
+            {lista.length} {lista.length === 1 ? "referência" : "referências"}
           </p>
           <h3 className="u-display mt-4 text-[clamp(2rem,5.5vw,3.25rem)] text-ink">{nome}</h3>
-          <p className="mt-4 max-w-[46ch] text-[0.975rem] leading-relaxed text-graphite">
-            {resumo}
-          </p>
+          <p className="mt-4 max-w-[46ch] text-[0.975rem] leading-relaxed text-graphite">{resumo}</p>
         </div>
 
         <figure className={`reveal lg:col-span-6 ${invertido ? "lg:order-1" : ""}`}>
@@ -213,12 +185,10 @@ export function Catalogo() {
         <header className="reveal">
           <p className="u-label text-zg-ink">Catálogo</p>
           <div className="mt-5 grid gap-6 lg:grid-cols-12 lg:items-end">
-            <h2 className="u-display text-[clamp(2.25rem,6vw,4.5rem)] lg:col-span-7">
-              Modelos e preços.
-            </h2>
+            <h2 className="u-display text-[clamp(2.25rem,6vw,4.5rem)] lg:col-span-7">Modelos e preços.</h2>
             <p className="max-w-[46ch] text-[0.975rem] leading-relaxed text-graphite lg:col-span-5">
-              Cada linha corresponde a uma entrada da tabela oficial. Os grupos de tamanho são
-              preservados exatamente como constam na fonte — nunca fundidos nem reordenados.
+              Selecione um modelo para ver os tamanhos e preços em meticais. A cotação de 2027 é uma
+              transcrição provisória. Confirme os dados em revisão com a loja.
             </p>
           </div>
         </header>
@@ -228,11 +198,11 @@ export function Catalogo() {
           <span className="u-label text-graphite">Estado da transcrição</span>
           <span className="flex items-center gap-2 text-[0.875rem] text-ink">
             <span className="h-1.5 w-1.5 rounded-full bg-zg-green" aria-hidden="true" />
-            <span className="u-num">{resumoValidacao.confirmados}</span> confirmadas na fonte
+            <span className="u-num">{resumoValidacao.total}</span> referências
           </span>
           <span className="flex items-center gap-2 text-[0.875rem] text-graphite">
             <span className="h-1.5 w-1.5 rounded-full bg-zg" aria-hidden="true" />
-            <span className="u-num">{resumoValidacao.pendentes}</span> por confirmar
+            <span className="u-num">{resumoValidacao.pendentes}</span> em revisão
           </span>
           <a
             href="#validacao"
@@ -255,9 +225,7 @@ export function Catalogo() {
                 href={`#${c.id}`}
                 role="listitem"
                 className={`u-label shrink-0 rounded-full border px-3.5 py-2 transition-colors ${
-                  ativa === c.id
-                    ? "border-ink bg-ink text-paper"
-                    : "border-line text-graphite"
+                  ativa === c.id ? "border-ink bg-ink text-paper" : "border-line text-graphite"
                 }`}
               >
                 {c.num} {c.nome}
