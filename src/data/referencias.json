@@ -1,149 +1,135 @@
 {
   "calca": {
-    "alt": "Calça cinzenta dobrada, com vinco e bolso traseiro.",
+    "alt": "Calça cinzenta de uniforme com camisa branca e cinto preto.",
     "origem": "src/assets/images/calcas.webp"
   },
   "calca-khaki": {
-    "alt": "Cós e bolsos frontais de uma calça caqui.",
-    "origem": "src/assets/images/calcas.webp"
+    "alt": "Calça escolar caqui com cós e presilhas.",
+    "origem": "Acervo escolar original · calcas.webp · e0ac17b"
   },
   "calca-xadrez": {
-    "alt": "Calça escura com padrão xadrez discreto.",
-    "origem": "https://www.pexels.com/photo/2897530/",
-    "nota": "Padrão e corte ilustrativos"
+    "alt": "Pormenor do padrão xadrez cinzento da calça escolar dobrada.",
+    "origem": "Acervo escolar original · calcas.webp · e0ac17b"
   },
   "calca-tervira": {
-    "alt": "Corte de uma calça cinzenta com cinto.",
-    "origem": "https://www.pexels.com/photo/35415004/",
-    "nota": "Corte ilustrativo · tecido não verificado"
+    "alt": "Calça escolar cinzenta de corte direito e vinco frontal.",
+    "origem": "src/assets/images/calcas.webp"
   },
   "saia": {
-    "alt": "Saia azul-marinho lisa num cabide.",
+    "alt": "Saia escolar cinzenta de pregas com camisa branca.",
     "origem": "src/assets/images/saias.webp"
   },
   "saia-macacao": {
-    "alt": "Pormenor de alças e peitilho com fivelas.",
-    "origem": "https://www.pexels.com/photo/16465998/",
-    "nota": "Exemplo de peitilho e alças · não é a saia da loja"
+    "alt": "Saia macacão de uniforme azul-marinho com alças, peitilho e pregas.",
+    "origem": "Ilustração têxtil a partir de saias.webp do acervo escolar original · e0ac17b"
   },
   "saia-xadrez-normal": {
-    "alt": "Padrão xadrez em vermelho e preto.",
-    "origem": "https://www.pexels.com/photo/15969860/",
-    "nota": "Referência de padrão · corte não ilustrado"
-  },
-  "saia-xadrez-pregas": {
-    "alt": "Saia de xadrez vermelho com pregas.",
+    "alt": "Saia de uniforme em xadrez verde e azul-marinho.",
     "origem": "src/assets/images/saias.webp"
   },
+  "saia-xadrez-pregas": {
+    "alt": "Saia escolar de pregas em xadrez vermelho e azul.",
+    "origem": "Acervo escolar original · saias.webp · e0ac17b"
+  },
   "saia-aplic-zg": {
-    "alt": "Silhueta de uma saia preta de cintura alta.",
-    "origem": "https://www.pexels.com/photo/11531458/",
-    "nota": "Corte ilustrativo · aplicação ZG não apresentada"
+    "alt": "Saia escolar azul-marinho com pregas.",
+    "origem": "Acervo escolar original · saias.webp · e0ac17b"
   },
   "calcotes": {
-    "alt": "Calções escolares azul-marinho com presilhas.",
+    "alt": "Calções de uniforme azul-marinho com polo azul-claro na creche.",
     "origem": "src/assets/images/calcotes.webp"
   },
   "calcotes-zg": {
-    "alt": "Bolsos e presilhas de calções cinzentos.",
-    "origem": "src/assets/images/calcotes.webp",
-    "nota": "Corte ilustrativo · acabamento ZG não apresentado"
+    "alt": "Calções azul-marinho de uniforme com presilhas e bolsos.",
+    "origem": "Acervo escolar original · calcotes.webp · e0ac17b"
   },
   "calcotes-ef": {
-    "alt": "Calções pretos de desporto em ambiente de treino.",
-    "origem": "https://www.pexels.com/photo/7671459/"
+    "alt": "Calções brancos de educação física com o emblema azul da Escola Secundária S. Gabriel na perna esquerda.",
+    "origem": "src/assets/images/tshirts.webp · emblema de IMG_1793.jpeg"
   },
   "bermuda-zg": {
-    "alt": "Bermuda caqui com bolso lateral.",
-    "origem": "https://www.pexels.com/photo/9623623/",
-    "nota": "Corte ilustrativo · acabamento ZG não apresentado"
+    "alt": "Bermudas escolares azul-marinho até ao joelho.",
+    "origem": "src/assets/images/calcotes.webp"
   },
   "camisa-curta": {
-    "alt": "Camisa branca de manga curta em cabide.",
-    "origem": "https://www.pexels.com/photo/22441295/"
+    "alt": "Camisa branca de uniforme de manga curta em cabide.",
+    "origem": "Acervo escolar original · camisas.webp · e0ac17b"
   },
   "camisa-curta-bord": {
-    "alt": "Gola e bolso de uma camisa branca.",
-    "origem": "https://www.pexels.com/photo/28576622/",
-    "nota": "Detalhe ilustrativo · bordado não apresentado"
+    "alt": "Camisa branca de manga curta com bordado da Escola Mãe Ana Mogas.",
+    "origem": "src/assets/images/uniforme.webp"
   },
   "camisa-comp": {
-    "alt": "Punho de camisa branca de manga comprida.",
-    "origem": "https://www.pexels.com/photo/3023669/"
+    "alt": "Camisa branca escolar de manga comprida e gravata azul.",
+    "origem": "src/assets/images/camisas.webp"
   },
   "camisa-comp-bord": {
-    "alt": "Pormenor da gola com botões de uma camisa branca.",
-    "origem": "https://www.pexels.com/photo/6276012/",
-    "nota": "Detalhe ilustrativo · bordado não apresentado"
+    "alt": "Camisa branca de manga comprida com emblema escolar bordado.",
+    "origem": "src/assets/images/camisas.webp · bordado de IMG_1787.jpeg"
   },
   "fato-treino": {
-    "alt": "Conjunto azul-marinho com casaco e calças de treino.",
-    "origem": "src/assets/images/treino.webp"
+    "alt": "Fato de treino escolar azul-marinho com vivos cor de laranja.",
+    "origem": "Acervo escolar original · treino.webp · e0ac17b"
   },
   "fato-treino-bord": {
-    "alt": "Conjunto de treino verde-claro com calças e casaco.",
-    "origem": "https://www.pexels.com/photo/9775553/",
-    "nota": "Detalhe ilustrativo · bordado não apresentado"
+    "alt": "Fato de treino escolar azul-marinho bordado, com calças a condizer.",
+    "origem": "src/assets/images/treino.webp · bordado de IMG_1787.jpeg"
   },
   "fato-treino-especial": {
-    "alt": "Detalhe de um fecho em tecido azul.",
-    "origem": "https://www.pexels.com/photo/449530/",
-    "nota": "Detalhe ilustrativo · bordado não apresentado"
+    "alt": "Casaco escolar de treino com vivos brancos e bordado.",
+    "origem": "src/assets/images/treino.webp · bordado de IMG_1787.jpeg"
   },
   "polo": {
-    "alt": "Gola e carcela de um polo azul-marinho dobrado.",
+    "alt": "Polo de creche azul-marinho com gola e punhos brancos.",
     "origem": "src/assets/images/polos.webp"
   },
   "polo-bord": {
-    "alt": "Manga e gola de um polo azul-claro.",
-    "origem": "https://www.pexels.com/photo/27385934/",
-    "nota": "Detalhe ilustrativo · bordado não apresentado"
+    "alt": "Polo azul-claro de creche com gola azul-marinho e bordado escolar.",
+    "origem": "src/assets/images/polos.webp · bordado de IMG_1787.jpeg"
   },
   "tshirt-ef": {
-    "alt": "T-shirt branca de manga curta e gola redonda.",
-    "origem": "https://www.pexels.com/photo/12039633/",
-    "nota": "Detalhe ilustrativo · bordado não apresentado"
+    "alt": "T-shirt de educação física toda branca com o emblema azul da Escola Secundária S. Gabriel no peito esquerdo.",
+    "origem": "src/assets/images/tshirts.webp · emblema de IMG_1793.jpeg"
   },
   "plover": {
-    "alt": "Pulôver cinzento dobrado, com decote em V.",
+    "alt": "Pulôver escolar cinzento de decote em V sobre camisa branca.",
     "origem": "src/assets/images/puloveres.webp"
   },
   "plover-bord": {
-    "alt": "Pormenor da textura de uma malha cinzenta.",
-    "origem": "https://www.pexels.com/photo/34850991/",
-    "nota": "Detalhe ilustrativo · bordado não apresentado"
+    "alt": "Pulôver escolar azul-marinho com bordado da Escola Mãe Ana Mogas.",
+    "origem": "src/assets/images/uniforme.webp"
   },
   "sapatos": {
-    "alt": "Par de sapatos pretos com atacadores sobre madeira.",
-    "origem": "https://www.pexels.com/photo/296158/"
+    "alt": "Sapatos escolares pretos de atacadores com meias brancas.",
+    "origem": "src/assets/images/sapatos.webp"
   },
   "meia": {
-    "alt": "Meias brancas de cano curto.",
-    "origem": "https://www.pexels.com/photo/7872865/"
+    "alt": "Meias brancas de uniforme escolar dobradas sobre a secretária.",
+    "origem": "src/assets/images/acessorios.webp"
   },
   "gravata": {
-    "alt": "Gravata escura sobre camisa branca.",
-    "origem": "https://www.pexels.com/photo/11753977/"
+    "alt": "Gravata escolar azul-marinho com riscas vermelhas sobre camisa branca.",
+    "origem": "src/assets/images/acessorios.webp"
   },
   "gorro": {
-    "alt": "Gorro infantil escuro de malha.",
-    "origem": "https://www.shopify.com/stock-photos/photos/childrens-black-beanie"
+    "alt": "Gorro escolar azul-marinho de malha canelada.",
+    "origem": "src/assets/images/acessorios.webp"
   },
   "luvas": {
-    "alt": "Par de luvas de malha clara.",
-    "origem": "https://www.pexels.com/photo/6615584/"
+    "alt": "Luvas escolares de malha cinzenta.",
+    "origem": "Acervo escolar original · acessorios.webp · e0ac17b"
   },
   "cascol": {
-    "alt": "Cachecol cinzento com franjas.",
-    "origem": "https://www.pexels.com/photo/6630873/"
+    "alt": "Pormenor da dobra de um cachecol em azul-marinho.",
+    "origem": "https://www.pexels.com/photo/6630873/",
+    "nota": "Recorte e cor adaptados à paleta do uniforme."
   },
   "cinto-crianca": {
-    "alt": "Cinto preto enrolado com fivela.",
-    "origem": "src/assets/images/acessorios.webp",
-    "nota": "Referência de formato · tamanho não ilustrado"
+    "alt": "Cinto preto infantil com fivela prateada junto à camisa de uniforme.",
+    "origem": "src/assets/images/acessorios.webp"
   },
   "cinto-adulto": {
-    "alt": "Pormenor da fivela prateada de um cinto preto.",
-    "origem": "https://www.pexels.com/photo/10340815/"
+    "alt": "Cinto escolar preto enrolado, com fivela em metal.",
+    "origem": "Acervo escolar original · acessorios.webp · e0ac17b"
   }
 }

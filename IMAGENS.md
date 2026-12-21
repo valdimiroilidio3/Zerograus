@@ -1,18 +1,14 @@
-# Imagens de referência · Catálogo 2027
+# Imagens escolares · Catálogo 2027
 
-A chave de cada entrada em [referencias.json](src/data/referencias.json) é o identificador do produto. `origem` indica a fonte, `alt` descreve a imagem e `nota` identifica limitações específicas. Não são fotografias autenticadas dos modelos da loja. As imagens são recortes quadrados em WebP, sem ampliação do original nem inclusão de bordados, texto ou marcas.
+As 10 capas de categoria são imagens ilustrativas geradas para este catálogo. Mostram exemplos de uniforme na creche, primária e secundária, não alunos reais nem a oferta oficial de uma escola. As legendas descrevem a cena e não limitam a venda de um artigo a um nível de ensino.
 
-## Proveniência e utilização (21/12/2026)
+As imagens individuais em `src/assets/produtos/<id>.webp` usam a mesma referência na ficha e na pesquisa. O [manifesto](src/data/referencias.json) regista a descrição acessível e a origem de cada imagem. Só os textos alternativos são enviados à página.
 
-- **22 imagens do Pexels**: o identificador numérico da fotografia corresponde ao ficheiro de `images.pexels.com`, não necessariamente à página de resultados. A [licença](https://www.pexels.com/license/) permite adaptação e [utilização comercial sem atribuição obrigatória](https://help.pexels.com/hc/en-us/articles/360042295174-What-is-the-license-of-the-photos-and-videos-on-Pexels). Não sugerir patrocínio ou aprovação pelas pessoas ou marcas retratadas, não revender cópias sem alteração nem redistribuir como banco de imagens. O cabeçalho da categoria T-shirts usa a versão horizontal da [mesma foto da T-shirt](https://www.pexels.com/photo/white-t-shirt-on-white-surface-12039633/).
-- **1 imagem do Burst**: [Children’s Black Beanie, Shopify Partners](https://www.shopify.com/stock-photos/photos/childrens-black-beanie). [Burst Some Rights Reserved](https://www.shopify.com/stock-photos/licenses/shopify-some-rights-reserved) permite adaptação e utilização comercial, sem atribuição obrigatória. Não vender a foto, atribuir falsamente a autoria ou criar um serviço concorrente de imagens.
-- **10 recortes de imagens de categoria já existentes**: identificados pelos caminhos locais no manifesto. Não foi encontrada documentação de licença no projeto para esses originais. Confirmar a titularidade e a autorização comercial da loja antes de publicar ou substituir por fotos próprias. Não se presumiu uma licença aberta.
+- As referências com o caminho da categoria são reenquadramentos dos originais de 1536 × 1024, antes da otimização das capas para 1128 × 752. Outras usam a hero existente. O conjunto branco de E.F. usa o emblema da Escola Secundária S. Gabriel da fotografia fornecida `IMG_1793.jpeg`, no peito e na perna do lado esquerdo. Os outros exemplos bordados usam o emblema de `IMG_1787.jpeg`.
+- As referências ao acervo original identificam os WebP anteriores em `src/assets/images` no commit `e0ac17b`. A saia macacão é uma ilustração feita com base na saia plissada desse acervo. Confirmar os direitos comerciais dos originais e do emblema antes da publicação.
+- O cachecol é uma adaptação de uma [imagem do Pexels](https://www.pexels.com/photo/6630873/) com novo recorte e cor. A [licença](https://www.pexels.com/license/) permite adaptação e uso comercial sem atribuição obrigatória, sem sugerir patrocínio ou revender a foto inalterada.
 
-## Substituição por fotografia oficial
-
-Guardar a foto autorizada em `src/assets/produtos/<id>.webp` (quadrada, preferencialmente 480 × 480 px), atualizar a origem, a descrição e a nota no manifesto. Priorizar os bordados, os modelos ZG, a saia macacão e a calça Tervira: as imagens ilustram somente detalhes ou cortes, não comprovam os acabamentos, tecidos ou dimensões. Não editar preços ou tamanhos ao substituir fotografias.
-
-O catálogo e a pesquisa usam o mesmo ficheiro em miniatura e nos detalhes. O build de ficheiro único inclui as imagens no HTML; `loading="lazy"` não reduz o tamanho do download do HTML. Não há pedidos externos para obter estas fotografias.
+Os detalhes, cores e aplicações são exemplos, não especificações comerciais. Para substituir por fotografias oficiais, usar WebP quadrado por produto, atualizar o manifesto e manter as capas na proporção 3:2. Não modificar preços ou tamanhos.
 
 ## Ícones de contacto
 

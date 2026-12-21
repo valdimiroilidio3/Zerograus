@@ -152,6 +152,19 @@
   from { transform: translateY(0); }
   to { transform: translateY(18svh); }
 }
+/* A curva cresce a partir da união das secções. A escala vertical recua
+   mais devagar do que o catálogo sobe, para a borda nunca voltar atrás. */
+@keyframes catalog-fill {
+  0% { transform: scale(1, 0); }
+  35% { transform: scale(1.08, 1); }
+  65% { transform: scale(1.45, 0.56); }
+  100% { transform: scale(2, 0); }
+}
+@keyframes catalog-title {
+  0%, 8% { opacity: 0; transform: translateY(1rem); }
+  35% { opacity: 1; transform: translateY(calc(-0.42 * var(--fill-height))); }
+  100% { opacity: 1; transform: translateY(0); }
+}
 @media (prefers-reduced-motion: no-preference) {
   #catalogo {
     position: relative;
@@ -159,6 +172,33 @@
     box-shadow: 0 -16px 40px -22px rgb(0 10 30 / 35%);
   }
   @supports (animation-timeline: view()) and (animation-range: exit-crossing) {
+    #catalogo {
+      --fill-height: min(19svh, 18vw, 11rem);
+      view-timeline-name: --catalog;
+      box-shadow: none;
+      overflow-x: clip;
+    }
+    #catalogo::before {
+      content: "";
+      position: absolute;
+      bottom: calc(100% - 1px);
+      left: 0;
+      width: 100%;
+      height: var(--fill-height);
+      background: var(--color-paper);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      transform-origin: bottom center;
+      animation: catalog-fill ease-in-out both;
+    }
+    #catalogo .catalog-title {
+      transition: none;
+      animation: catalog-title ease-in-out both;
+    }
+    #catalogo::before,
+    #catalogo .catalog-title {
+      animation-timeline: --catalog;
+      animation-range: entry 0% entry 92%;
+    }
     #topo {
       view-timeline-name: --hero;
     }
