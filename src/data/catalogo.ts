@@ -46,20 +46,20 @@ export type Categoria = {
 
 export const categorias: Categoria[] = [
   {
-    id: "saias",
-    num: "01",
-    nome: "Saias",
-    imagem: "images/saias.jpg",
-    legenda: "Saia lisa e saia xadrez · referência visual",
-    resumo: "Saia, Saia Macacão, xadrez normal e xadrez com pregas.",
-  },
-  {
     id: "calcas",
-    num: "02",
+    num: "01",
     nome: "Calças",
     imagem: "images/calcas.jpg",
     legenda: "Calça, khaki, xadrez e tervira · referência visual",
     resumo: "Cortes escolares em tecido liso, khaki, xadrez e tervira.",
+  },
+  {
+    id: "saias",
+    num: "02",
+    nome: "Saias",
+    imagem: "images/saias.jpg",
+    legenda: "Saia lisa e saia xadrez · referência visual",
+    resumo: "Saia, Saia Macacão, xadrez normal e xadrez com pregas.",
   },
   {
     id: "calcotes",
