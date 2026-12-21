@@ -27,5 +27,3 @@ export function img(caminho: string): string {
   const chave = caminho.replace(/^images\//, "").replace(/\.(jpg|webp)$/, "");
   return mapa[chave] ?? mapa.hero;
 }
-
-export { hero as heroImg };
