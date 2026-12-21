@@ -40,42 +40,6 @@ export function Hero() {
     };
   }, []);
 
-  const campaign = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const hero = campaign.current;
-    if (!hero) return;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    let previous = -1;
-    let previousHeight = 0;
-    const update = () => {
-      frame = 0;
-      // The fixed header occupies the space above the campaign at rest.
-      const height = hero.offsetHeight;
-      const travel = reduced.matches
-        ? 0
-        : Math.min(height, Math.max(0, window.scrollY));
-      if (travel === previous && height === previousHeight) return;
-      previous = travel;
-      previousHeight = height;
-      hero.style.setProperty("--travel", `${travel}px`);
-      hero.style.setProperty("--depth", String(travel / height));
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    reduced.addEventListener("change", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      reduced.removeEventListener("change", schedule);
-    };
-  }, []);
-
   const canvas = useRef<HTMLCanvasElement>(null);
   const photo = useRef<HTMLImageElement>(null);
   const ripple = useRef<ReturnType<typeof createRipple>>(undefined);
@@ -137,32 +101,33 @@ export function Hero() {
   return (
     <section id="topo" aria-labelledby="hero-title" className="pt-14 sm:pt-16">
       <div
-        ref={campaign}
         className="campaign"
         onPointerMove={desktop ? reveal : undefined}
         onPointerLeave={leave}
         onPointerCancel={leave}
       >
-        <div className="campaign-photo">
-          <img
-            src={isPortrait ? portrait : uniforme}
-            alt="Alunos da Ana Mogas com calças e saias cinzentas, camisas brancas e pulôver azul-marinho. Emblema bordado no peito e em branco nas gravatas."
-            fetchPriority="high"
-            className="uniform"
-          />
-          {desktop && (
-            <>
-              <img
-                ref={photo}
-                src={isPortrait ? casualPortrait : casual}
-                className="casual"
-                fetchPriority="high"
-                alt=""
-                style={{ opacity: percent / 100 }}
-              />
-              <canvas ref={canvas} aria-hidden="true" />
-            </>
-          )}
+        <div className="campaign-backdrop">
+          <div className="campaign-photo">
+            <img
+              src={isPortrait ? portrait : uniforme}
+              alt="Alunos da Ana Mogas com calças e saias cinzentas, camisas brancas e pulôver azul-marinho. Emblema bordado no peito e em branco nas gravatas."
+              fetchPriority="high"
+              className="uniform"
+            />
+            {desktop && (
+              <>
+                <img
+                  ref={photo}
+                  src={isPortrait ? casualPortrait : casual}
+                  className="casual"
+                  fetchPriority="high"
+                  alt=""
+                  style={{ opacity: percent / 100 }}
+                />
+                <canvas ref={canvas} aria-hidden="true" />
+              </>
+            )}
+          </div>
         </div>
 
         <div className="campaign-copy">

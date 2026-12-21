@@ -4,10 +4,11 @@
   color: white;
   --header: 4rem;
   min-height: calc(100vh - var(--header));
-  min-height: calc(100dvh - var(--header));
+  min-height: calc(100svh - var(--header));
   display: flex;
   align-items: center;
   overflow: hidden;
+  overflow: clip;
 }
 .campaign-photo,
 .campaign-photo canvas,
@@ -18,8 +19,11 @@
   width: 100%;
   height: 100%;
 }
-.campaign-photo {
+.campaign-backdrop {
+  position: absolute;
+  inset: 0;
   z-index: -1;
+  background: #151310;
 }
 .campaign-photo img {
   object-fit: cover;
@@ -138,24 +142,48 @@
   }
 }
 
-/* O catálogo segue o scroll normal, passando à frente dos dois planos da hero. */
+/* A secção inteira, incluindo o espaço do menu, define o percurso.
+   A fotografia e o texto não alteram a posição do catálogo. */
+@keyframes hero-photo {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(72%) scale(1.045); opacity: 0.68; }
+}
+@keyframes hero-copy {
+  from { transform: translateY(0); }
+  to { transform: translateY(18svh); }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .campaign {
-    --depth: 0;
-    --travel: 0px;
-  }
-  .campaign-photo {
-    transform-origin: 70% 25%;
-    transform: translateY(calc(0.84 * var(--travel)))
-      scale(calc(1 + 0.13 * var(--depth)));
-    filter: brightness(calc(1 - 0.44 * var(--depth)));
-  }
-  .campaign-copy {
-    transform: translateY(calc(0.28 * var(--travel)));
-  }
   #catalogo {
     position: relative;
     background: var(--color-paper);
-    box-shadow: 0 -18px 44px -20px rgb(0 10 30 / 45%);
+    box-shadow: 0 -16px 40px -22px rgb(0 10 30 / 35%);
+  }
+  @supports (animation-timeline: view()) and (animation-range: exit-crossing) {
+    #topo {
+      view-timeline-name: --hero;
+    }
+    .campaign-photo {
+      transform-origin: 70% 25%;
+      animation: hero-photo linear both;
+    }
+    .campaign-copy {
+      animation: hero-copy linear both;
+    }
+    .campaign-photo,
+    .campaign-copy {
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+  }
+  /* Sem timelines, a foto fica presa apenas enquanto a hero sai do ecrã. */
+  @supports not ((animation-timeline: view()) and (animation-range: exit-crossing)) {
+    .campaign-backdrop {
+      bottom: -100%;
+    }
+    .campaign-photo {
+      position: sticky;
+      inset: 0 auto auto;
+      height: 50%;
+    }
   }
 }

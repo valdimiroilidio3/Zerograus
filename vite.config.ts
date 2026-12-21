@@ -1,3 +1,4 @@
+import referencias from "./src/data/referencias.json";
 import path from "path";
 import { fileURLToPath } from "url";
 import tailwindcss from "@tailwindcss/vite";
@@ -10,6 +11,12 @@ const __dirname = path.dirname(__filename);
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Só as descrições acessíveis são públicas, não as notas editoriais e fontes.
+  define: {
+    __ALT_PRODUTOS__: JSON.stringify(
+      Object.fromEntries(Object.entries(referencias).map(([id, foto]) => [id, foto.alt])),
+    ),
+  },
   plugins: [react(), tailwindcss(), viteSingleFile()],
   resolve: {
     alias: {

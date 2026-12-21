@@ -1,7 +1,7 @@
 // node --experimental-strip-types --test tests/catalogo.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { categorias, produtos, faixasDisponiveis, relatorioValidacao } from '../src/data/catalogo.ts';
+import { categorias, produtos, faixasDisponiveis } from '../src/data/catalogo.ts';
 
 const grupos = (id) => produtos.find((p) => p.id === id).faixas;
 const precos = (id) => grupos(id).map((f) => f.price);
@@ -30,18 +30,16 @@ test('polos com os grupos transcritos e preços independentes', () => {
   for (const id of ['polo', 'polo-bord']) {
     assert.deepEqual(tamanhos(id), ['8, 10, 10', '12, 14, 16', '16, S, M, L', 'XL, 2XL']);
     assert.ok(tamanhos(id).every(label => faixasDisponiveis.includes(label)));
-    assert.match(relatorioValidacao.find(p => p.id === id).motivo, /repetição/);
   }
   assert.deepEqual(precos('polo'), [430, 450, 480, 530]);
   assert.deepEqual(precos('polo-bord'), [550, 580, 600, 650]);
 });
 
-test('acessórios com preços unitários, sem tamanhos ou pendências', () => {
+test('acessórios com preços unitários, sem tamanhos', () => {
   const artigos = produtos.filter(p => p.categoria === 'acessorios');
   assert.deepEqual(artigos.map(p => p.id), ['meia', 'gravata', 'gorro', 'luvas', 'cascol', 'cinto-crianca', 'cinto-adulto']);
   for (const artigo of artigos) {
     assert.deepEqual(artigo.faixas, [{ label: null, price: artigo.id === 'cinto-adulto' ? 250 : 220 }]);
-    assert.equal(artigo.pendencia, undefined);
   }
 });
 
@@ -50,10 +48,32 @@ test('calças com preços visíveis sem presumir tamanhos nem criar filtros', ()
   assert.deepEqual(precos('calca-tervira'), [550, 600]);
   for (const id of ['calca-xadrez', 'calca-tervira']) {
     assert.ok(tamanhos(id).every(label => label === null));
-    assert.match(relatorioValidacao.find(p => p.id === id).motivo, /Tamanhos por confirmar/);
   }
   assert.equal(tamanhos('camisa-curta')[1], '1, 12, 14');
   assert.ok(!faixasDisponiveis.includes(null));
   assert.ok(!faixasDisponiveis.includes('Preço unitário'));
   assert.ok(!faixasDisponiveis.includes('1.º grupo'));
+});
+
+test('cotação 2027: valores das restantes referências em MT', () => {
+  const tabela = {
+    saia: [700, 800, 900],
+    'saia-macacao': [500, 550, 600],
+    'saia-xadrez-normal': [750, 850, 950],
+    'saia-xadrez-pregas': [1100, 1200, 1300],
+    'saia-aplic-zg': [800, 900, 1000],
+    calca: [800, 900, 1000],
+    'calca-khaki': [1000, 1100, 1200],
+    'bermuda-zg': [550, 650, 750],
+    'camisa-comp': [530, 580, 630, 650],
+    'camisa-comp-bord': [630, 680, 700],
+    'fato-treino': [1400, 1500, 1600],
+    'fato-treino-bord': [1400, 1500, 1600],
+    'fato-treino-especial': [1600, 1700, 1800],
+    'tshirt-ef': [500, 550, 600],
+    plover: [900, 950, 1000],
+    'plover-bord': [1000, 1050, 1100],
+    sapatos: [1300, 1500, 1580],
+  };
+  for (const [id, valores] of Object.entries(tabela)) assert.deepEqual(precos(id), valores, id);
 });

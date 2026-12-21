@@ -29,26 +29,32 @@ export function Intro({ onTerminar }: { onTerminar: () => void }) {
     let frame: number;
     let exit: number;
     let finish: number;
-    let shown = 0;
+    const complete = () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+      setProgress(100);
+      if (!reduced.matches) exit = window.setTimeout(() => setSai(true), 220);
+      finish = window.setTimeout(onTerminar, reduced.matches ? 320 : 720);
+    };
     const tick = (now: number) => {
       start ??= now;
       const elapsed = Math.max(0, now - start - 180);
       const target = unique.size ? ready / unique.size : 1;
-      // Suavizar saltos mesmo com as imagens já em cache.
-      const t = Math.min(1, elapsed / 1450);
-      const eased = t * t * (3 - 2 * t);
-      shown = Math.min(target, eased, shown + 0.045);
-      setProgress(Math.floor(shown * 100));
-      if (shown < 1) {
-        frame = requestAnimationFrame(tick);
+      // Com movimento reduzido, mostrar só os estados inicial e final.
+      if (reduced.matches) {
+        if (target === 1 && elapsed >= 120) return complete();
       } else {
-        exit = window.setTimeout(() => setSai(true), 220);
-        finish = window.setTimeout(onTerminar, 720);
+        // Usar tempo decorrido, independentemente da taxa de atualização.
+        const t = Math.min(1, elapsed / 1450);
+        const shown = Math.min(target, t * t * (3 - 2 * t));
+        if (shown === 1) return complete();
+        setProgress(Math.floor(shown * 100));
       }
+      frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    // Uma imagem lenta ou um separador inativo nunca bloqueia a loja.
-    const timeout = window.setTimeout(onTerminar, 5000);
+    // Reservar tempo para mostrar 100% mesmo se uma imagem demorar.
+    const timeout = window.setTimeout(complete, 4200);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(timeout);

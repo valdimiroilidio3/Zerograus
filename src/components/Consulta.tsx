@@ -1,28 +1,36 @@
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
 import { categorias, faixasDisponiveis, produtos } from "../data/catalogo";
 
 import { LinhaProduto } from "./Catalogo";
 
-const nomeCategoria = (id: string) => categorias.find((c) => c.id === id)?.nome ?? "";
+function normalizar(texto: string) {
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+const indice = produtos.map((produto) => ({
+  produto,
+  nome: normalizar(produto.nome),
+  categoria: normalizar(categorias.find((c) => c.id === produto.categoria)?.nome ?? ""),
+}));
 
 export function Consulta() {
   const [faixa, setFaixa] = useState<string | null>(null);
   const [termo, setTermo] = useState("");
-
-  const resultados = useMemo(() => {
-    const t = termo.trim().toLowerCase();
-    return produtos.filter((p) => {
-      const okTermo =
-        !t || p.nome.toLowerCase().includes(t) || nomeCategoria(p.categoria).toLowerCase().includes(t);
-      const okFaixa = !faixa || p.faixas.some((f) => f.label === faixa && f.price !== null);
-      return okTermo && okFaixa;
-    });
-  }, [faixa, termo]);
-
-  const limpar = () => {
-    setFaixa(null);
-    setTermo("");
-  };
+  const [aberto, setAberto] = useState(false);
+  const busca = useRef<HTMLInputElement>(null);
+  const palavras = termo.split(/\s+/).map(normalizar).filter(Boolean);
+  const pesquisando = palavras.length > 0;
+  const resultados = pesquisando
+    ? indice.filter(
+        ({ produto, nome, categoria }) =>
+          palavras.every((parte) => nome.includes(parte) || categoria.includes(parte)) &&
+          (!faixa || produto.faixas.some((f) => f.label === faixa)),
+      )
+    : [];
 
   return (
     <section id="tamanhos" className="scroll-mt-16 border-t border-line bg-paper-2/60">
@@ -30,36 +38,40 @@ export function Consulta() {
         <header className="reveal grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="u-label text-zg-ink">Tamanhos e preços</p>
-            <h2 className="u-display mt-5 text-[clamp(2.25rem,6vw,4.5rem)]">Encontre a sua faixa.</h2>
+            <h2 className="u-display mt-5 text-[clamp(2.25rem,6vw,4.5rem)]">Encontre o seu modelo.</h2>
           </div>
           <p className="max-w-[46ch] text-[0.975rem] leading-relaxed text-graphite lg:col-span-5">
-            Escolha uma faixa de tamanho ou pesquise um modelo. A lista reorganiza-se imediatamente. Os
-            tamanhos e preços em revisão devem ser confirmados com a loja.
+            Escreva o nome do artigo ou da categoria. Use os filtros para escolher o tamanho.
           </p>
         </header>
 
         {/* Pesquisa */}
         <div className="reveal mt-10">
-          <label htmlFor="busca" className="u-label text-graphite">
+          <label htmlFor="busca" className="sr-only">
             Pesquisar modelo
           </label>
-          <div className="mt-3 flex items-center gap-3 border-b border-ink pb-3">
+          <div className="flex items-center gap-3 border-b border-ink pb-3">
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="text-graphite">
               <circle cx="7" cy="7" r="5.2" stroke="currentColor" strokeWidth="1.4" fill="none" />
               <path d="M11 11l4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
             </svg>
             <input
+              ref={busca}
               id="busca"
+              autoComplete="off"
               type="search"
               value={termo}
               onChange={(e) => setTermo(e.target.value)}
               placeholder="Saia xadrez, calça, polo bordada…"
-              className="w-full bg-transparent font-display text-lg font-medium tracking-tight text-ink placeholder:font-sans placeholder:text-[0.95rem] placeholder:font-normal placeholder:tracking-normal placeholder:text-graphite/70 focus:outline-none sm:text-xl"
+              className="min-w-0 flex-1 bg-transparent font-display text-lg font-medium tracking-tight text-ink placeholder:font-sans placeholder:text-[0.95rem] placeholder:font-normal placeholder:tracking-normal placeholder:text-graphite/70 focus:outline-none sm:text-xl"
             />
             {termo && (
               <button
                 type="button"
-                onClick={() => setTermo("")}
+                onClick={() => {
+                  setTermo("");
+                  busca.current?.focus();
+                }}
                 className="u-label text-graphite transition-colors hover:text-ink"
               >
                 Limpar
@@ -68,10 +80,56 @@ export function Consulta() {
           </div>
         </div>
 
-        {/* Faixas */}
-        <div className="reveal mt-8">
-          <p className="u-label text-graphite">Faixas de tamanho</p>
-          <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            aria-expanded={aberto}
+            aria-controls="filtros-tamanho"
+            onClick={() => setAberto(!aberto)}
+            className="inline-flex items-center gap-3 rounded-full border border-ink px-5 py-3 text-sm font-medium transition-colors hover:bg-paper aria-expanded:bg-ink aria-expanded:text-paper"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
+            >
+              <path d="M2 6h3m4 0h9M2 14h9m4 0h3" />
+              <circle cx="7" cy="6" r="2" />
+              <circle cx="13" cy="14" r="2" />
+            </svg>
+            Filtrar por tamanho
+            <svg
+              width="12"
+              height="8"
+              viewBox="0 0 12 8"
+              fill="none"
+              aria-hidden="true"
+              className={`transition-transform ${aberto ? "rotate-180" : ""}`}
+            >
+              <path d="m1 1 5 5 5-5" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+          </button>
+          {faixa && (
+            <button
+              type="button"
+              aria-label={`Remover filtro de tamanho ${faixa}`}
+              onClick={() => setFaixa(null)}
+              className="inline-flex items-center gap-3 rounded-full bg-paper px-4 py-2 text-sm text-zg-ink"
+            >
+              {faixa}{" "}
+              <span aria-hidden="true" className="text-lg">
+                ×
+              </span>
+            </button>
+          )}
+        </div>
+
+        <div id="filtros-tamanho" hidden={!aberto} className="mt-5">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Faixas de tamanho">
             <button
               type="button"
               onClick={() => setFaixa(null)}
@@ -105,53 +163,25 @@ export function Consulta() {
           </div>
         </div>
 
-        {/* Resultados */}
-        <div className="reveal mt-10 border-t border-ink">
-          <div className="flex items-baseline justify-between gap-4 py-4">
-            <p className="u-label text-graphite">
-              {resultados.length} {resultados.length === 1 ? "referência" : "referências"}
-              {faixa ? ` · faixa ${faixa}` : ""}
-            </p>
-            {(faixa || termo) && (
-              <button
-                type="button"
-                onClick={limpar}
-                className="text-[0.875rem] font-medium text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-zg"
-              >
-                Repor filtros
-              </button>
+        <p role="status" className="u-label text-graphite [&:not(:empty)]:mt-8">
+          {pesquisando && `${resultados.length} ${resultados.length === 1 ? "resultado" : "resultados"}`}
+        </p>
+        {pesquisando && (
+          <div className="mt-4 border-t border-ink">
+            {resultados.length === 0 ? (
+              <p className="py-8 text-center text-graphite">
+                Nenhum artigo encontrado. Experimente outro termo
+                {faixa ? " ou remova o filtro de tamanho" : ""}.
+              </p>
+            ) : (
+              <ul>
+                {resultados.map(({ produto }) => (
+                  <LinhaProduto key={produto.id} p={produto} consulta faixa={faixa} />
+                ))}
+              </ul>
             )}
           </div>
-
-          {resultados.length === 0 ? (
-            <div className="border-t border-line px-1 py-14 text-center">
-              <p className="font-display text-xl font-semibold tracking-tight text-ink">
-                Nenhuma referência corresponde.
-              </p>
-              <p className="mx-auto mt-3 max-w-[46ch] text-[0.9375rem] text-graphite">
-                Experimente outro termo ou consulte todas as faixas de tamanho disponíveis na tabela de 2027.
-              </p>
-              <button
-                type="button"
-                onClick={limpar}
-                className="mt-6 rounded-full border border-ink px-6 py-3 text-[0.875rem] font-medium text-ink transition-colors hover:bg-ink hover:text-paper"
-              >
-                Ver todo o catálogo
-              </button>
-            </div>
-          ) : (
-            <ul>
-              {resultados.map((p) => (
-                <LinhaProduto key={p.id} p={p} consulta faixa={faixa} />
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <p className="u-label mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-graphite">
-          Selecione um modelo para consultar os preços. Os filtros de tamanho excluem acessórios e modelos sem
-          tamanhos confirmados.
-        </p>
+        )}
       </div>
     </section>
   );

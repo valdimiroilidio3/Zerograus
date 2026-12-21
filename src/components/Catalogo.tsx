@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { categorias, mt, produtos, resumoValidacao, type Produto } from "../data/catalogo";
+import { categorias, mt, produtos, type Produto } from "../data/catalogo";
 import { ImagemProduto } from "./ImagemProduto";
 import { img } from "../data/imagens";
 import { useSecaoAtiva } from "../hooks/useReveal";
@@ -7,10 +7,7 @@ import { useSecaoAtiva } from "../hooks/useReveal";
 const idsCategorias = categorias.map((c) => c.id);
 
 function Preco({ grupos }: { grupos: Produto["faixas"] }) {
-  const valores = grupos.map((f) => f.price).filter((v): v is number => v !== null);
-  if (!valores.length) {
-    return <span className="u-label text-graphite">Por confirmar</span>;
-  }
+  const valores = grupos.map((f) => f.price);
   if (grupos.every((f) => f.label === null)) {
     return (
       <span className="u-num flex flex-wrap gap-x-2 font-medium text-ink">
@@ -66,9 +63,6 @@ export function LinhaProduto({
           <span className="u-label text-graphite">
             {faixa ?? categorias.find((c) => c.id === p.categoria)?.nome}
           </span>
-        )}
-        {p.pendencia && (
-          <span className="u-label text-zg-ink">{semTamanhos ? "Tamanhos por confirmar" : "Em revisão"}</span>
         )}
       </span>
 
@@ -137,21 +131,12 @@ export function LinhaProduto({
                   {grupos.map((f) => (
                     <div key={f.label} className="bg-paper px-5 py-4">
                       <dt className="u-label text-graphite">{f.label}</dt>
-                      <dd
-                        className={`u-num mt-2 text-2xl font-medium tracking-tight ${
-                          f.price === null ? "text-graphite" : "text-zg-ink"
-                        }`}
-                      >
-                        {f.price === null ? "Por confirmar" : mt(f.price)}
+                      <dd className="u-num mt-2 text-2xl font-medium tracking-tight text-zg-ink">
+                        {mt(f.price)}
                       </dd>
                     </div>
                   ))}
                 </dl>
-              )}
-              {p.pendencia && (
-                <p className="mt-3 max-w-[70ch] border-l-2 border-zg pl-4 text-sm leading-relaxed text-graphite">
-                  {p.pendencia}
-                </p>
               )}
             </div>
           </div>
@@ -197,7 +182,7 @@ function Categoria({
         <figure className={`reveal lg:col-span-6 ${invertido ? "lg:order-1" : ""}`}>
           <img
             src={img(imagem)}
-            alt={legenda.replace(" · referência visual", "")}
+            alt={legenda}
             width={1400}
             height={933}
             loading="lazy"
@@ -234,34 +219,10 @@ export function Catalogo() {
           <div className="mt-5 grid gap-6 lg:grid-cols-12 lg:items-end">
             <h2 className="u-display text-[clamp(2.25rem,6vw,4.5rem)] lg:col-span-7">Modelos e preços.</h2>
             <p className="max-w-[46ch] text-[0.975rem] leading-relaxed text-graphite lg:col-span-5">
-              Selecione um modelo para ver os tamanhos e preços em meticais. A cotação de 2027 é uma
-              transcrição provisória. Confirme os dados em revisão com a loja.
+              Selecione um modelo para ver os tamanhos e preços em meticais.
             </p>
           </div>
         </header>
-
-        {/* Estado da transcrição */}
-        <div className="reveal mt-9 flex flex-wrap items-center gap-x-8 gap-y-3 border-y border-line py-4">
-          <span className="u-label text-graphite">Estado da transcrição</span>
-          <span className="flex items-center gap-2 text-[0.875rem] text-ink">
-            <span className="h-1.5 w-1.5 rounded-full bg-zg-green" aria-hidden="true" />
-            <span className="u-num">{resumoValidacao.total}</span> referências
-          </span>
-          <span className="flex items-center gap-2 text-[0.875rem] text-graphite">
-            <span className="h-1.5 w-1.5 rounded-full bg-zg" aria-hidden="true" />
-            <span className="u-num">{resumoValidacao.pendentes}</span> em revisão
-          </span>
-          <a
-            href="#validacao"
-            onClick={() => {
-              const d = document.getElementById("validacao") as HTMLDetailsElement | null;
-              if (d) d.open = true;
-            }}
-            className="ml-auto text-[0.875rem] font-medium text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-zg"
-          >
-            Relatório de validação
-          </a>
-        </div>
 
         {/* Filtros por categoria — móvel */}
         <div className="sticky top-14 z-40 -mx-5 mt-6 border-b border-line bg-paper/95 px-5 py-3 backdrop-blur sm:-mx-8 sm:top-16 sm:px-8 lg:hidden">
