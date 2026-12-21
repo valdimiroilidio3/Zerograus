@@ -13,3 +13,7 @@ A chave de cada entrada em [referencias.json](src/data/referencias.json) é o id
 Guardar a foto autorizada em `src/assets/produtos/<id>.webp` (quadrada, preferencialmente 480 × 480 px), atualizar a origem, a descrição e a nota no manifesto. Priorizar os bordados, os modelos ZG, a saia macacão e a calça Tervira: as imagens ilustram somente detalhes ou cortes, não comprovam os acabamentos, tecidos ou dimensões. Não editar preços ou tamanhos ao substituir fotografias.
 
 O catálogo e a pesquisa usam o mesmo ficheiro em miniatura e nos detalhes. O build de ficheiro único inclui as imagens no HTML; `loading="lazy"` não reduz o tamanho do download do HTML. Não há pedidos externos para obter estas fotografias.
+
+## Ícones de contacto
+
+Os ícones `apple-maps`, `google-maps` e `whatsapp` identificam os destinos dos links. Fonte: [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/tree/main/png), [licença Apache 2.0](src/assets/icons/LICENSE.txt). PNGs redimensionados para 72 px e convertidos em WebP. As marcas pertencem aos respetivos titulares.

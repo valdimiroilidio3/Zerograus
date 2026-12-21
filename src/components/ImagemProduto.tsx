@@ -1,4 +1,4 @@
-import referencias from "../data/referencias.json";
+declare const __ALT_PRODUTOS__: Record<string, string>;
 
 const imagens = import.meta.glob<string>("../assets/produtos/*.webp", {
   eager: true,
@@ -7,8 +7,8 @@ const imagens = import.meta.glob<string>("../assets/produtos/*.webp", {
 
 export function ImagemProduto({ id, miniatura = false }: { id: string; miniatura?: boolean }) {
   const src = imagens[`../assets/produtos/${id}.webp`];
-  const referencia = referencias[id as keyof typeof referencias];
-  if (!src || !referencia) return null;
+  const alt = __ALT_PRODUTOS__[id];
+  if (!src || !alt) return null;
 
   if (miniatura) {
     return (
@@ -25,19 +25,16 @@ export function ImagemProduto({ id, miniatura = false }: { id: string; miniatura
   }
 
   return (
-    <figure className="mb-5 max-w-52">
+    <div className="mb-5 max-w-52">
       <img
         src={src}
-        alt={referencia.alt}
+        alt={alt}
         loading="lazy"
         decoding="async"
         width={208}
         height={208}
         className="aspect-square w-full rounded bg-paper-2 object-cover"
       />
-      <figcaption className="mt-2 text-xs leading-relaxed text-graphite">
-        {"nota" in referencia ? referencia.nota : "Imagem ilustrativa"}
-      </figcaption>
-    </figure>
+    </div>
   );
 }

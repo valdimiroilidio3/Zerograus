@@ -7,28 +7,9 @@ import { Nav } from "./components/Nav";
 import { Rodape } from "./components/Rodape";
 import { useReveal } from "./hooks/useReveal";
 
-const CHAVE = "zg-intro-2027-v2";
-
 export default function App() {
-  const [intro, setIntro] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return false;
-    try {
-      return sessionStorage.getItem(CHAVE) !== "visto";
-    } catch {
-      return true;
-    }
-  });
-
-  const terminarIntro = useCallback(() => {
-    try {
-      sessionStorage.setItem(CHAVE, "visto");
-    } catch {
-      /* modo privado — segue para o conteúdo na mesma */
-    }
-    setIntro(false);
-  }, []);
+  const [intro, setIntro] = useState(true);
+  const terminarIntro = useCallback(() => setIntro(false), []);
 
   useReveal();
 
