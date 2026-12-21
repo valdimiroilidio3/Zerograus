@@ -1,68 +1,91 @@
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
 
-/**
- * Abertura cinematográfica (1,5 s + transição).
- * - apenas uma vez por sessão;
- * - botão “Saltar” e salto com Escape;
- * - nunca bloqueia o conteúdo (o catálogo já está montado por baixo);
- * - desligada com prefers-reduced-motion.
- */
+/** A entrada acompanha a preparação das imagens, não os bytes da rede. */
 export function Intro({ onTerminar }: { onTerminar: () => void }) {
+  const [progress, setProgress] = useState(0);
   const [sai, setSai] = useState(false);
 
   useEffect(() => {
-    const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduzir) {
-      onTerminar();
-      return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    reduced.addEventListener("change", onTerminar);
+
+    // O catálogo já está montado. Incluir só o primeiro bloco e evitar
+    // descodificar a coleção inteira ou contar o mesmo recurso duas vezes.
+    const images = document.querySelectorAll<HTMLImageElement>(
+      ".intro img, .campaign-photo img, #catalogo section:first-of-type img",
+    );
+    const unique = new Map(Array.from(images, (image) => [image.src, image]));
+    let ready = 0;
+    for (const image of unique.values()) {
+      image.loading = "eager";
+      const settled = () => {
+        ready++;
+      };
+      image.decode().then(settled, settled);
     }
 
-    let remocao = 0;
-    const finalizar = () => {
-      setSai(true);
-      remocao = window.setTimeout(onTerminar, 620);
-    };
-
-    const t1 = window.setTimeout(finalizar, 1500);
-    const esc = (e: KeyboardEvent) => {
-      if (e.key === "Escape" || e.key === "Enter") {
-        window.clearTimeout(t1);
-        finalizar();
+    let start: number | undefined;
+    let frame: number;
+    let exit: number;
+    let finish: number;
+    let shown = 0;
+    const tick = (now: number) => {
+      start ??= now;
+      const elapsed = Math.max(0, now - start - 180);
+      const target = unique.size ? ready / unique.size : 1;
+      // Suavizar saltos mesmo com as imagens já em cache.
+      const t = Math.min(1, elapsed / 1450);
+      const eased = t * t * (3 - 2 * t);
+      shown = Math.min(target, eased, shown + 0.045);
+      setProgress(Math.floor(shown * 100));
+      if (shown < 1) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        exit = window.setTimeout(() => setSai(true), 220);
+        finish = window.setTimeout(onTerminar, 720);
       }
     };
-    window.addEventListener("keydown", esc);
+    frame = requestAnimationFrame(tick);
+    // Uma imagem lenta ou um separador inativo nunca bloqueia a loja.
+    const timeout = window.setTimeout(onTerminar, 5000);
     return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(remocao);
-      window.removeEventListener("keydown", esc);
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+      clearTimeout(exit);
+      clearTimeout(finish);
+      reduced.removeEventListener("change", onTerminar);
     };
   }, [onTerminar]);
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-paper ${
-        sai ? "intro-out" : ""
-      }`}
-      role="status"
-      aria-live="polite"
-      aria-label="Zero Graus Uniformes"
+      className={`intro fixed inset-0 z-[100] grid place-items-center ${sai ? "intro-out" : ""}`}
     >
-      <div className="intro-enter flex flex-col items-center px-6 text-center">
-        <Logo className="w-64 sm:w-80" />
-        <p className="intro-tag u-label mt-6 text-graphite">Uniformes com identidade.</p>
-        <span className="intro-tag mt-8 block h-px w-24 bg-line" />
+      <div className="intro-enter flex w-[min(76vw,21rem)] flex-col items-center">
+        <Logo className="w-44 sm:w-52" />
+        <div className="mt-12 w-full">
+          <div className="mb-3 flex items-baseline justify-between font-medium tracking-tight text-[#26272a]">
+            <span className="text-sm">Catálogo 2027</span>
+            <span aria-hidden="true" className="text-xl tabular-nums">
+              {progress}%
+            </span>
+          </div>
+          <div
+            className="h-1 overflow-hidden rounded-full bg-black/10"
+            role="progressbar"
+            aria-label="A preparar o catálogo 2027"
+            aria-valuenow={progress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div
+              className="intro-fill"
+              style={{ transform: `translateX(${progress - 100}%)` }}
+            />
+          </div>
+        </div>
       </div>
-
-      <button
-        type="button"
-        onClick={() => {
-          window.setTimeout(onTerminar, 0);
-        }}
-        className="u-label absolute right-5 top-5 rounded-full border border-line px-4 py-2 text-graphite transition-colors hover:border-ink hover:text-ink sm:right-8 sm:top-8"
-      >
-        Saltar
-      </button>
     </div>
   );
 }

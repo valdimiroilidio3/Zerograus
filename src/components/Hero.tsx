@@ -1,101 +1,240 @@
-import { categorias, resumoValidacao } from "../data/catalogo";
-import { heroImg } from "../data/imagens";
+import { useEffect, useState, useRef, type PointerEvent } from "react";
+import { preload } from "react-dom";
+import casual from "../assets/images/casual.webp";
+import uniforme from "../assets/images/uniforme.webp";
+import portrait from "../assets/images/portrait.webp";
+import casualPortrait from "../assets/images/portrait-casual.webp";
+import { createRipple } from "./liquidRipple";
+import "./Hero.css";
+
+const hover = window.matchMedia("(hover: hover) and (pointer: fine)");
+const vertical = window.matchMedia("(max-aspect-ratio: 1/1)");
+preload(vertical.matches ? portrait : uniforme, {
+  as: "image",
+  fetchPriority: "high",
+});
+if (hover.matches)
+  preload(vertical.matches ? casualPortrait : casual, {
+    as: "image",
+    fetchPriority: "high",
+  });
+
+const headline = ["A identidade", "começa no", "uniforme."];
 
 export function Hero() {
+  const [isPortrait, setPortrait] = useState(vertical.matches);
+  const [desktop, setDesktop] = useState(hover.matches);
+  const [percent, setPercent] = useState(0);
+
+  useEffect(() => {
+    const update = () => {
+      setDesktop(hover.matches);
+      setPortrait(vertical.matches);
+      setPercent(0);
+    };
+    hover.addEventListener("change", update);
+    vertical.addEventListener("change", update);
+    return () => {
+      hover.removeEventListener("change", update);
+      vertical.removeEventListener("change", update);
+    };
+  }, []);
+
+  const campaign = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const hero = campaign.current;
+    if (!hero) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let previous = -1;
+    let previousHeight = 0;
+    const update = () => {
+      frame = 0;
+      // The fixed header occupies the space above the campaign at rest.
+      const height = hero.offsetHeight;
+      const travel = reduced.matches
+        ? 0
+        : Math.min(height, Math.max(0, window.scrollY));
+      if (travel === previous && height === previousHeight) return;
+      previous = travel;
+      previousHeight = height;
+      hero.style.setProperty("--travel", `${travel}px`);
+      hero.style.setProperty("--depth", String(travel / height));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    reduced.addEventListener("change", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      reduced.removeEventListener("change", schedule);
+    };
+  }, []);
+
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const photo = useRef<HTMLImageElement>(null);
+  const ripple = useRef<ReturnType<typeof createRipple>>(undefined);
+
+  useEffect(() => {
+    const layer = canvas.current,
+      image = photo.current;
+    if (!desktop || !layer || !image) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    function reset() {
+      ripple.current?.dispose();
+      ripple.current = undefined;
+    }
+    const init = () => {
+      reset();
+      if (!reduced.matches && image.naturalWidth)
+        ripple.current = createRipple(layer, image);
+    };
+    if (image.complete) init();
+    image.addEventListener("load", init);
+    reduced.addEventListener("change", init);
+    layer.addEventListener("webglcontextlost", reset);
+    return () => {
+      reset();
+      image.removeEventListener("load", init);
+      reduced.removeEventListener("change", init);
+      layer.removeEventListener("webglcontextlost", reset);
+    };
+  }, [desktop]);
+
+  function leave() {
+    ripple.current?.leave();
+    photo.current?.classList.remove("lens");
+  }
+
+  function reveal(event: PointerEvent<HTMLElement>) {
+    const image = photo.current;
+    if (!image || event.pointerType === "touch") return;
+    const bounds = image.getBoundingClientRect();
+    const u = (event.clientX - bounds.left) / bounds.width;
+    const v = (event.clientY - bounds.top) / bounds.height;
+    if (
+      v < 0 ||
+      v > 1 ||
+      (event.target instanceof HTMLInputElement && event.buttons)
+    )
+      return leave();
+    if (percent) setPercent(0);
+    if (ripple.current) {
+      image.classList.remove("lens");
+      ripple.current.move(u, v);
+    } else {
+      image.style.setProperty("--x", `${u * 100}%`);
+      image.style.setProperty("--y", `${v * 100}%`);
+      image.classList.add("lens");
+    }
+  }
+
   return (
-    <section id="topo" className="relative pt-14 sm:pt-16">
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
-        <div className="grid items-end gap-10 pb-10 pt-12 sm:pt-16 lg:grid-cols-12 lg:gap-8 lg:pb-16 lg:pt-24">
-          {/* Texto */}
-          <div className="lg:col-span-7 lg:pr-6">
-            <p className="u-label flex items-center gap-3 text-zg-ink reveal">
-              <span className="inline-block h-px w-8 bg-zg" aria-hidden="true" />
-              Catálogo oficial · 2027
-            </p>
-
-            <h1 className="u-display mt-6 text-[clamp(2.6rem,9vw,6.5rem)] reveal">
-              Uniformes que
-              <br />
-              representam<span className="text-zg">.</span>
-            </h1>
-
-            <p className="mt-7 max-w-[52ch] text-[1.0625rem] leading-relaxed text-graphite reveal sm:text-lg">
-              Descubra a coleção de uniformes escolares e desportivos Zero Graus. Consulte os
-              modelos, explore os tamanhos e conheça os preços oficiais para 2027.
-            </p>
-
-            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4 reveal">
-              <a
-                href="#catalogo"
-                className="group inline-flex items-center gap-3 rounded-full bg-ink px-7 py-4 text-[0.9375rem] font-medium text-paper transition-all duration-300 hover:bg-zg-deep"
-              >
-                Explorar catálogo
-                <svg
-                  width="16"
-                  height="12"
-                  viewBox="0 0 16 12"
-                  aria-hidden="true"
-                  className="transition-transform duration-300 group-hover:translate-y-0.5"
-                >
-                  <path
-                    d="M8 0v10M3 6l5 5 5-5"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    fill="none"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </a>
-              <a
-                href="#tamanhos"
-                className="text-[0.9375rem] font-medium text-ink underline decoration-line underline-offset-[6px] transition-colors hover:decoration-zg"
-              >
-                Consultar tamanhos e preços
-              </a>
-            </div>
-          </div>
-
-          {/* Imagem */}
-          <figure className="relative lg:col-span-5">
-            <div className="relative overflow-hidden bg-paper-2">
+    <section id="topo" aria-labelledby="hero-title" className="pt-14 sm:pt-16">
+      <div
+        ref={campaign}
+        className="campaign"
+        onPointerMove={desktop ? reveal : undefined}
+        onPointerLeave={leave}
+        onPointerCancel={leave}
+      >
+        <div className="campaign-photo">
+          <img
+            src={isPortrait ? portrait : uniforme}
+            alt="Alunos da Ana Mogas com calças e saias cinzentas, camisas brancas e pulôver azul-marinho. Emblema bordado no peito e em branco nas gravatas."
+            fetchPriority="high"
+            className="uniform"
+          />
+          {desktop && (
+            <>
               <img
-                src={heroImg}
-                alt="Coleção de uniformes escolares Zero Graus: saia, calça, camisa, polo, pulôver e sapato escolar"
-                width={1400}
-                height={933}
-                loading="eager"
-                decoding="async"
-                className="h-[280px] w-full object-cover object-center sm:h-[400px] lg:h-[540px]"
+                ref={photo}
+                src={isPortrait ? casualPortrait : casual}
+                className="casual"
+                fetchPriority="high"
+                alt=""
+                style={{ opacity: percent / 100 }}
               />
-              <div
-                className="pointer-events-none absolute inset-0 bg-linear-to-t from-paper/45 via-transparent to-transparent"
-                aria-hidden="true"
-              />
-            </div>
-            <figcaption className="u-label mt-3 flex items-center justify-between text-graphite">
-              <span>Coleção 2027</span>
-              <span className="text-graphite/70">Imagem de referência</span>
-            </figcaption>
-          </figure>
+              <canvas ref={canvas} aria-hidden="true" />
+            </>
+          )}
         </div>
 
-        {/* Faixa de dados */}
-        <dl className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4 reveal">
-          {[
-            [String(categorias.length), "Categorias"],
-            [String(resumoValidacao.total), "Linhas de produto"],
-            ["MT", "Preços em meticais"],
-            ["2027", "Cotação oficial"],
-          ].map(([valor, rotulo]) => (
-            <div key={rotulo} className="bg-paper px-5 py-6 sm:px-6 sm:py-7">
-              <dt className="u-label text-graphite">{rotulo}</dt>
-              <dd className="u-num mt-2 text-2xl font-medium tracking-tight text-ink sm:text-3xl">
-                {valor}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <div className="campaign-copy">
+          <p className="u-label flex items-center gap-3">
+            <span className="h-0.5 w-9 bg-orange-400" />
+            ZERO GRAUS UNIFORMES · 2027
+          </p>
+          <h1
+            id="hero-title"
+            className="u-display"
+            aria-label={headline.join(" ")}
+          >
+            {headline.map((line) => (
+              <span
+                key={line}
+                className="block whitespace-pre"
+                aria-hidden="true"
+              >
+                {Array.from(line, (letter, index) => (
+                  <span key={index} className="hero-letter">
+                    <span
+                      className={letter === "." ? "text-orange-400" : undefined}
+                    >
+                      {letter}
+                    </span>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </h1>
+          <p className="campaign-summary">
+            Uniformes escolares que unem conforto, confiança e identidade.
+          </p>
+          <a
+            href="#catalogo"
+            className="inline-flex items-center gap-6 rounded-full bg-[#ff832f] px-7 py-4 font-semibold text-[#091529] transition-colors hover:bg-orange-300"
+          >
+            Explorar catálogo
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+            >
+              <path d="M2 10h16m-7-7 7 7-7 7" />
+            </svg>
+          </a>
+        </div>
+
+        {desktop && (
+          <input
+            type="range"
+            className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:bottom-6 focus-visible:right-6 accent-orange-400"
+            value={percent}
+            min="0"
+            max="100"
+            step="5"
+            aria-label="Comparar roupa casual e uniforme escolar"
+            aria-valuetext={`${Math.round(percent)}% sem uniforme`}
+            onChange={(event) => {
+              leave();
+              setPercent(event.target.valueAsNumber);
+            }}
+            onBlur={() => setPercent(0)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setPercent(0);
+            }}
+          />
+        )}
       </div>
     </section>
   );

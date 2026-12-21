@@ -1,0 +1,149 @@
+{
+  "calca": {
+    "alt": "Calça cinzenta dobrada, com vinco e bolso traseiro.",
+    "origem": "src/assets/images/calcas.webp"
+  },
+  "calca-khaki": {
+    "alt": "Cós e bolsos frontais de uma calça caqui.",
+    "origem": "src/assets/images/calcas.webp"
+  },
+  "calca-xadrez": {
+    "alt": "Calça escura com padrão xadrez discreto.",
+    "origem": "https://www.pexels.com/photo/2897530/",
+    "nota": "Padrão e corte ilustrativos"
+  },
+  "calca-tervira": {
+    "alt": "Corte de uma calça cinzenta com cinto.",
+    "origem": "https://www.pexels.com/photo/35415004/",
+    "nota": "Corte ilustrativo · tecido não verificado"
+  },
+  "saia": {
+    "alt": "Saia azul-marinho lisa num cabide.",
+    "origem": "src/assets/images/saias.webp"
+  },
+  "saia-macacao": {
+    "alt": "Pormenor de alças e peitilho com fivelas.",
+    "origem": "https://www.pexels.com/photo/16465998/",
+    "nota": "Exemplo de peitilho e alças · não é a saia da loja"
+  },
+  "saia-xadrez-normal": {
+    "alt": "Padrão xadrez em vermelho e preto.",
+    "origem": "https://www.pexels.com/photo/15969860/",
+    "nota": "Referência de padrão · corte não ilustrado"
+  },
+  "saia-xadrez-pregas": {
+    "alt": "Saia de xadrez vermelho com pregas.",
+    "origem": "src/assets/images/saias.webp"
+  },
+  "saia-aplic-zg": {
+    "alt": "Silhueta de uma saia preta de cintura alta.",
+    "origem": "https://www.pexels.com/photo/11531458/",
+    "nota": "Corte ilustrativo · aplicação ZG não apresentada"
+  },
+  "calcotes": {
+    "alt": "Calções escolares azul-marinho com presilhas.",
+    "origem": "src/assets/images/calcotes.webp"
+  },
+  "calcotes-zg": {
+    "alt": "Bolsos e presilhas de calções cinzentos.",
+    "origem": "src/assets/images/calcotes.webp",
+    "nota": "Corte ilustrativo · acabamento ZG não apresentado"
+  },
+  "calcotes-ef": {
+    "alt": "Calções pretos de desporto em ambiente de treino.",
+    "origem": "https://www.pexels.com/photo/7671459/"
+  },
+  "bermuda-zg": {
+    "alt": "Bermuda caqui com bolso lateral.",
+    "origem": "https://www.pexels.com/photo/9623623/",
+    "nota": "Corte ilustrativo · acabamento ZG não apresentado"
+  },
+  "camisa-curta": {
+    "alt": "Camisa branca de manga curta em cabide.",
+    "origem": "https://www.pexels.com/photo/22441295/"
+  },
+  "camisa-curta-bord": {
+    "alt": "Gola e bolso de uma camisa branca.",
+    "origem": "https://www.pexels.com/photo/28576622/",
+    "nota": "Detalhe ilustrativo · bordado não apresentado"
+  },
+  "camisa-comp": {
+    "alt": "Punho de camisa branca de manga comprida.",
+    "origem": "https://www.pexels.com/photo/3023669/"
+  },
+  "camisa-comp-bord": {
+    "alt": "Pormenor da gola com botões de uma camisa branca.",
+    "origem": "https://www.pexels.com/photo/6276012/",
+    "nota": "Detalhe ilustrativo · bordado não apresentado"
+  },
+  "fato-treino": {
+    "alt": "Conjunto azul-marinho com casaco e calças de treino.",
+    "origem": "src/assets/images/treino.webp"
+  },
+  "fato-treino-bord": {
+    "alt": "Conjunto de treino verde-claro com calças e casaco.",
+    "origem": "https://www.pexels.com/photo/9775553/",
+    "nota": "Detalhe ilustrativo · bordado não apresentado"
+  },
+  "fato-treino-especial": {
+    "alt": "Detalhe de um fecho em tecido azul.",
+    "origem": "https://www.pexels.com/photo/449530/",
+    "nota": "Detalhe ilustrativo · bordado não apresentado"
+  },
+  "polo": {
+    "alt": "Gola e carcela de um polo azul-marinho dobrado.",
+    "origem": "src/assets/images/polos.webp"
+  },
+  "polo-bord": {
+    "alt": "Manga e gola de um polo azul-claro.",
+    "origem": "https://www.pexels.com/photo/27385934/",
+    "nota": "Detalhe ilustrativo · bordado não apresentado"
+  },
+  "tshirt-ef": {
+    "alt": "T-shirt branca de manga curta e gola redonda.",
+    "origem": "https://www.pexels.com/photo/12039633/",
+    "nota": "Detalhe ilustrativo · bordado não apresentado"
+  },
+  "plover": {
+    "alt": "Pulôver cinzento dobrado, com decote em V.",
+    "origem": "src/assets/images/puloveres.webp"
+  },
+  "plover-bord": {
+    "alt": "Pormenor da textura de uma malha cinzenta.",
+    "origem": "https://www.pexels.com/photo/34850991/",
+    "nota": "Detalhe ilustrativo · bordado não apresentado"
+  },
+  "sapatos": {
+    "alt": "Par de sapatos pretos com atacadores sobre madeira.",
+    "origem": "https://www.pexels.com/photo/296158/"
+  },
+  "meia": {
+    "alt": "Meias brancas de cano curto.",
+    "origem": "https://www.pexels.com/photo/7872865/"
+  },
+  "gravata": {
+    "alt": "Gravata escura sobre camisa branca.",
+    "origem": "https://www.pexels.com/photo/11753977/"
+  },
+  "gorro": {
+    "alt": "Gorro infantil escuro de malha.",
+    "origem": "https://www.shopify.com/stock-photos/photos/childrens-black-beanie"
+  },
+  "luvas": {
+    "alt": "Par de luvas de malha clara.",
+    "origem": "https://www.pexels.com/photo/6615584/"
+  },
+  "cascol": {
+    "alt": "Cachecol cinzento com franjas.",
+    "origem": "https://www.pexels.com/photo/6630873/"
+  },
+  "cinto-crianca": {
+    "alt": "Cinto preto enrolado com fivela.",
+    "origem": "src/assets/images/acessorios.webp",
+    "nota": "Referência de formato · tamanho não ilustrado"
+  },
+  "cinto-adulto": {
+    "alt": "Pormenor da fivela prateada de um cinto preto.",
+    "origem": "https://www.pexels.com/photo/10340815/"
+  }
+}

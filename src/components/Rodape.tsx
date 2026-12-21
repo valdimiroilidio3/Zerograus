@@ -1,3 +1,4 @@
+import loja from "../assets/images/loja.webp";
 import { contactos, relatorioValidacao, resumoValidacao } from "../data/catalogo";
 import { Logo } from "./Logo";
 
@@ -10,59 +11,50 @@ export function Rodape() {
             <div className="inline-block rounded-lg bg-paper px-4 py-3">
               <Logo className="w-44 sm:w-52" />
             </div>
-            <p className="u-display mt-7 text-[clamp(2rem,5vw,3.5rem)] text-paper">
-              Uniformes com
-              <br />
-              identidade<span className="text-zg">.</span>
-            </p>
+            <img
+              src={loja}
+              alt="Fachada azul da Zero Graus Uniformes"
+              width={680}
+              height={510}
+              loading="lazy"
+              className="mt-6 w-full max-w-lg rounded-lg"
+            />
           </div>
 
           <div className="grid gap-8 sm:grid-cols-2 lg:col-span-6 lg:grid-cols-2">
             <div>
               <p className="u-label text-paper/55">Localização</p>
-              <p className="mt-3 max-w-[26ch] text-[0.975rem] leading-relaxed text-paper">
-                {contactos.morada}
-              </p>
+              {contactos.moradas.map((morada) => (
+                <p key={morada} className="mt-3 max-w-[26ch]">
+                  {morada}
+                </p>
+              ))}
             </div>
             <div>
-              <p className="u-label text-paper/55">Cotação</p>
-              <p className="u-num mt-3 text-[0.975rem] leading-relaxed text-paper">
+              <p className="u-label text-paper/70">Cotação</p>
+              <p className="mt-3">
                 {contactos.cotacao}
                 <br />
                 Preços em meticais (MT)
               </p>
             </div>
-            <div>
-              <p className="u-label text-paper/55">Contactos telefónicos</p>
-              {contactos.telefones.length ? (
-                <ul className="mt-3 space-y-1">
-                  {contactos.telefones.map((t) => (
-                    <li key={t} className="u-num text-[0.975rem]">
+            <div className="sm:col-span-2">
+              <p className="u-label text-paper/70">Contactos telefónicos</p>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {contactos.telefones.map((t) => (
+                  <li key={t} className="u-num">
+                    <a className="hover:underline" href={`tel:+258${t.replace(/ /g, "")}`}>
                       {t}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-3 max-w-[30ch] text-[0.9375rem] leading-relaxed text-paper/75">
-                  Números por validar com a marca antes da publicação — não são apresentados dígitos
-                  que não possam ser conferidos na fonte.
-                </p>
-              )}
-            </div>
-            <div>
-              <p className="u-label text-paper/55">Disponibilidade</p>
-              <p className="mt-3 max-w-[30ch] text-[0.9375rem] leading-relaxed text-paper/75">
-                Faixas de tamanho por produto, conforme a tabela oficial de 2027.
-              </p>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
 
         {/* Relatório interno de validação */}
-        <details
-          id="validacao"
-          className="reveal mt-14 scroll-mt-24 border-t border-paper/20 pt-8"
-        >
+        <details id="validacao" className="reveal mt-14 scroll-mt-24 border-t border-paper/20 pt-8">
           <summary className="u-label cursor-pointer list-none text-paper/70 transition-colors hover:text-paper">
             Relatório de validação de dados · {relatorioValidacao.length} linhas por confirmar
             <span className="ml-2 text-zg">＋</span>
@@ -89,9 +81,8 @@ export function Rodape() {
           </div>
 
           <p className="mt-5 max-w-[80ch] text-[0.875rem] leading-relaxed text-paper/70">
-            Nenhum valor foi arredondado, estimado, convertido ou inventado. As linhas acima
-            permanecem sem preço publicado até que a tabela “Zero Graus Uniforme — Cotação 2027”
-            seja transcrita dígito a dígito e confirmada com a marca.
+            Os preços cuja associação ao produto é incerta ficam por confirmar. Nos restantes casos, consulte
+            a nota de revisão antes de escolher o tamanho.
           </p>
         </details>
 
@@ -113,14 +104,12 @@ export function Rodape() {
               {texto}
             </a>
           ))}
-          <span className="u-label ml-auto text-paper/50">
-            {resumoValidacao.total} referências · 2027
-          </span>
+          <span className="u-label ml-auto text-paper/50">{resumoValidacao.total} referências · 2027</span>
         </nav>
 
         <p className="u-label mt-8 max-w-[80ch] leading-[1.9] text-paper/45">
-          Fotografias de referência — imagens ilustrativas de categoria, a substituir por
-          fotografia oficial da marca. Catálogo informativo: não representa uma loja online.
+          Fotografias de referência — imagens ilustrativas de categoria, a substituir por fotografia oficial
+          da marca. Catálogo informativo: não representa uma loja online.
         </p>
       </div>
     </footer>

@@ -7,12 +7,13 @@ import { Nav } from "./components/Nav";
 import { Rodape } from "./components/Rodape";
 import { useReveal } from "./hooks/useReveal";
 
-const CHAVE = "zg-intro-2027";
+const CHAVE = "zg-intro-2027-v2";
 
 export default function App() {
   const [intro, setIntro] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return false;
     try {
       return sessionStorage.getItem(CHAVE) !== "visto";
     } catch {
@@ -42,22 +43,24 @@ export default function App() {
     <div className="grain min-h-screen bg-paper">
       {intro && <Intro onTerminar={terminarIntro} />}
 
-      <a
-        href="#catalogo"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:text-paper"
-      >
-        Saltar para o catálogo
-      </a>
+      <div inert={intro}>
+        <a
+          href="#catalogo"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:text-paper"
+        >
+          Saltar para o catálogo
+        </a>
 
-      <Nav />
+        <Nav />
 
-      <main>
-        <Hero />
-        <Catalogo />
-        <Consulta />
-      </main>
+        <main>
+          <Hero />
+          <Catalogo />
+          <Consulta />
+        </main>
 
-      <Rodape />
+        <Rodape />
+      </div>
     </div>
   );
 }
