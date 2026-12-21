@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { categorias, mt, produtos, resumoValidacao, type Produto } from "../data/catalogo";
+import { ImagemProduto } from "./ImagemProduto";
 import { img } from "../data/imagens";
 import { useSecaoAtiva } from "../hooks/useReveal";
 
@@ -75,9 +76,12 @@ export function LinhaProduto({
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
         aria-controls={detalhe}
-        className="group grid w-full sm:grid-cols-[1fr_auto] items-baseline gap-2 py-5 text-left transition-colors duration-300 hover:bg-paper-2/70 sm:gap-8 sm:py-6"
+        className="group flex w-full items-center gap-4 py-5 text-left transition-colors duration-300 hover:bg-paper-2/70 sm:gap-8 sm:py-6"
       >
-        {conteudo}
+        <ImagemProduto id={p.id} miniatura />
+        <span className="grid min-w-0 flex-1 items-baseline gap-2 sm:grid-cols-[1fr_auto] sm:gap-8">
+          {conteudo}
+        </span>
       </button>
       <div
         id={detalhe}
@@ -87,32 +91,35 @@ export function LinhaProduto({
         }`}
       >
         <div className="overflow-hidden">
-          <div className="fade-up pb-7">
-            {(grupos.some((f) => f.price !== null) || p.categoria === "polos") && (
-              <dl
-                className={`grid gap-px border border-line bg-line ${
-                  grupos.length === 3 ? "sm:grid-cols-3" : grupos.length > 1 ? "sm:grid-cols-2" : ""
-                }`}
-              >
-                {grupos.map((f) => (
-                  <div key={f.label} className="bg-paper px-5 py-4">
-                    <dt className="u-label text-graphite">{f.label}</dt>
-                    <dd
-                      className={`u-num mt-2 text-2xl font-medium tracking-tight ${
-                        f.price === null ? "text-graphite" : "text-zg-ink"
-                      }`}
-                    >
-                      {f.price === null ? "Por confirmar" : mt(f.price)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {p.pendencia && (
-              <p className="mt-3 max-w-[70ch] border-l-2 border-zg pl-4 text-sm leading-relaxed text-graphite">
-                {p.pendencia}
-              </p>
-            )}
+          <div className="fade-up pb-7 sm:grid sm:grid-cols-[minmax(0,12rem)_1fr] sm:gap-6">
+            <ImagemProduto id={p.id} />
+            <div className="min-w-0">
+              {(grupos.some((f) => f.price !== null) || p.categoria === "polos") && (
+                <dl
+                  className={`grid gap-px border border-line bg-line ${
+                    grupos.length === 3 ? "md:grid-cols-3" : grupos.length > 1 ? "sm:grid-cols-2" : ""
+                  }`}
+                >
+                  {grupos.map((f) => (
+                    <div key={f.label} className="bg-paper px-5 py-4">
+                      <dt className="u-label text-graphite">{f.label}</dt>
+                      <dd
+                        className={`u-num mt-2 text-2xl font-medium tracking-tight ${
+                          f.price === null ? "text-graphite" : "text-zg-ink"
+                        }`}
+                      >
+                        {f.price === null ? "Por confirmar" : mt(f.price)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {p.pendencia && (
+                <p className="mt-3 max-w-[70ch] border-l-2 border-zg pl-4 text-sm leading-relaxed text-graphite">
+                  {p.pendencia}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>

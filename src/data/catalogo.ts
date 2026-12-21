@@ -74,8 +74,8 @@ export const categorias: Categoria[] = [
     id: "tshirts",
     num: "07",
     nome: "T-shirts desportivas",
-    imagem: "images/polos.jpg",
-    legenda: "T-shirt E.F. bordada · referência visual",
+    imagem: "images/tshirts.jpg",
+    legenda: "T-shirt · referência de corte, sem bordado",
     resumo: "T-shirt de educação física com bordado.",
   },
   {

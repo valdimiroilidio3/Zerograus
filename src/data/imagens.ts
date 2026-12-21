@@ -8,6 +8,7 @@ import puloveres from "../assets/images/puloveres.webp";
 import saias from "../assets/images/saias.webp";
 import sapatos from "../assets/images/sapatos.webp";
 import treino from "../assets/images/treino.webp";
+import tshirts from "../assets/images/tshirts.webp";
 
 const mapa: Record<string, string> = {
   acessorios,
@@ -20,6 +21,7 @@ const mapa: Record<string, string> = {
   saias,
   sapatos,
   treino,
+  tshirts,
 };
 
 /** Resolve o campo `imagem` do catálogo para o asset empacotado (WebP local). */
