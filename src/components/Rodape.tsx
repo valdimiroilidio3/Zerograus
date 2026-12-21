@@ -83,9 +83,9 @@ export function Rodape() {
       <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
         <div className="reveal grid gap-10 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-6">
-            <div className="inline-block rounded-lg bg-paper px-4 py-3">
-              <Logo className="w-44 sm:w-52" />
-            </div>
+            <a href="#topo" aria-label="Zero Graus Uniformes — início">
+              <Logo variante="rodape" />
+            </a>
             <img
               src={loja}
               alt="Fachada azul da Zero Graus Uniformes"
@@ -139,6 +139,8 @@ export function Rodape() {
         </nav>
 
         <p className="u-label mt-8 max-w-[80ch] leading-[1.9] text-paper/70">
+          Zero Graus Serviços, EI — Prestação de serviços e uniformes.
+          <br />
           Imagens ilustrativas. Os acabamentos podem variar consoante o modelo.
         </p>
       </div>
