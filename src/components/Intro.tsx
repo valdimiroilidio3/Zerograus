@@ -8,10 +8,6 @@ export function Intro({ onTerminar }: { onTerminar: () => void }) {
 
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const skip = (event: KeyboardEvent) => {
-      if (event.key === "Escape" || event.key === "Enter") onTerminar();
-    };
-    window.addEventListener("keydown", skip);
     reduced.addEventListener("change", onTerminar);
 
     // O catálogo já está montado. Incluir só o primeiro bloco e evitar
@@ -58,7 +54,6 @@ export function Intro({ onTerminar }: { onTerminar: () => void }) {
       clearTimeout(timeout);
       clearTimeout(exit);
       clearTimeout(finish);
-      window.removeEventListener("keydown", skip);
       reduced.removeEventListener("change", onTerminar);
     };
   }, [onTerminar]);
@@ -91,13 +86,6 @@ export function Intro({ onTerminar }: { onTerminar: () => void }) {
           </div>
         </div>
       </div>
-      <button
-        type="button"
-        onClick={onTerminar}
-        className="absolute right-5 top-5 min-h-11 rounded-full bg-black/5 px-5 text-sm font-medium text-neutral-600 transition-colors hover:bg-black/10 sm:right-8 sm:top-8"
-      >
-        Saltar
-      </button>
     </div>
   );
 }
