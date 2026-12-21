@@ -1,6 +1,7 @@
 /** Transcrição da cotação 2027. Não equivale a validação comercial. */
 export type Faixa = {
-  label: string;
+  /** Sem tamanho aplicável ou correspondência ainda por validar. */
+  label: string | null;
   price: number | null;
 };
 
@@ -111,51 +112,43 @@ const zg = ["02–05", "06–13", "14–18"];
 const camisa = ["4, 5, 6", "1, 12, 14", "16, S, M, L", "XL, 2XL"];
 const treino = ["24, 26, 28", "30, 32, 34", "36, 38"];
 const polo = ["8, 10, 10", "12, 14, 16", "16, S, M, L", "XL, 2XL"];
-const semTamanho = ["1.º grupo", "2.º grupo", "3.º grupo"];
-const sobreposicao =
-  "Tamanhos e preços por confirmar: as linhas de Calça Xadrez e Calça Tervira sobrepõem-se na fonte.";
+const sobreposicao = "Tamanhos por confirmar. A tabela não permite associar cada preço ao respetivo grupo.";
 const numeros = "Tamanhos numéricos por confirmar. A leitura de 1 ou 10 é ambígua.";
-const polos = "Confirmar os preços de cada versão e a repetição do tamanho 10 no primeiro grupo.";
+const polos = "O primeiro grupo aparece como «8, 10, 10» na tabela. Confirme a repetição do 10 com a loja.";
 const grafia = "Confirmar a designação comercial «Plover» com a loja.";
 
-type Revisao = { pendencia: string; reterPrecos?: boolean };
+type Revisao = { pendencia: string };
 
 function produto(
   id: string,
   nome: string,
   categoria: string,
-  tamanhos: string[],
+  tamanhos: string[] | null,
   valores: (number | null)[],
   revisao?: Revisao,
 ): Produto {
-  if (tamanhos.length !== valores.length) throw new Error(`Grupos de preço em falta: ${id}`);
+  if (tamanhos && tamanhos.length !== valores.length) throw new Error(`Grupos de preço em falta: ${id}`);
   return {
     id,
     nome,
     categoria,
     pendencia: revisao?.pendencia,
-    // Catálogo e pesquisa recebem apenas os preços que podem ser apresentados.
-    faixas: tamanhos.map((label, i) => ({ label, price: revisao?.reterPrecos ? null : valores[i] })),
+    faixas: valores.map((price, i) => ({ label: tamanhos?.[i] ?? null, price })),
   };
 }
 
 function acessorio(id: string, nome: string, valor: number) {
-  return produto(id, nome, "acessorios", ["Preço unitário"], [valor], {
-    pendencia: "Confirmar o preço individual com a loja. A tabela agrupa vários acessórios na mesma célula.",
-    reterPrecos: true,
-  });
+  return produto(id, nome, "acessorios", null, [valor]);
 }
 
 export const produtos: Produto[] = [
   produto("calca", "Calça", "calcas", base, [800, 900, 1000]),
   produto("calca-khaki", "Calça Khaki", "calcas", zg, [1000, 1100, 1200]),
-  produto("calca-xadrez", "Calça Xadrez", "calcas", semTamanho, [900, 1000, 1100], {
+  produto("calca-xadrez", "Calça Xadrez", "calcas", null, [900, 1000, 1100], {
     pendencia: sobreposicao,
-    reterPrecos: true,
   }),
-  produto("calca-tervira", "Calça Tervira", "calcas", semTamanho, [550, null, 600], {
+  produto("calca-tervira", "Calça Tervira", "calcas", null, [550, 600], {
     pendencia: sobreposicao,
-    reterPrecos: true,
   }),
 
   produto("saia", "Saia", "saias", curta, [700, 800, 900]),
@@ -194,10 +187,9 @@ export const produtos: Produto[] = [
   produto("fato-treino-bord", "Fato de Treino bordado", "treino", treino, [1400, 1500, 1600]),
   produto("fato-treino-especial", "Fato de Treino Especial bordado", "treino", treino, [1600, 1700, 1800]),
 
-  produto("polo", "Polo", "polos", polo, [430, 450, 480, 530], { pendencia: polos, reterPrecos: true }),
+  produto("polo", "Polo", "polos", polo, [430, 450, 480, 530], { pendencia: polos }),
   produto("polo-bord", "Polo bordada", "polos", polo, [550, 580, 600, 650], {
     pendencia: polos,
-    reterPrecos: true,
   }),
   produto(
     "tshirt-ef",
@@ -233,9 +225,7 @@ export const mt = (v: number) => `${v.toLocaleString("pt-PT")} MT`;
 
 export const faixasDisponiveis = Array.from(
   new Set(
-    produtos.flatMap((p) =>
-      p.faixas.filter((f) => f.price !== null && p.categoria !== "acessorios").map((f) => f.label),
-    ),
+    produtos.flatMap((p) => p.faixas.flatMap((f) => (f.price !== null && f.label !== null ? [f.label] : []))),
   ),
 );
 
