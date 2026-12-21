@@ -11,6 +11,18 @@ function Preco({ grupos }: { grupos: Produto["faixas"] }) {
   if (!valores.length) {
     return <span className="u-label text-graphite">Por confirmar</span>;
   }
+  if (grupos.every((f) => f.label === null)) {
+    return (
+      <span className="u-num flex flex-wrap gap-x-2 font-medium text-ink">
+        {valores.map((v, i) => (
+          <span key={i} className="whitespace-nowrap">
+            {i > 0 && "· "}
+            {mt(v)}
+          </span>
+        ))}
+      </span>
+    );
+  }
   const min = Math.min(...valores);
   const max = Math.max(...valores);
   return (
@@ -31,6 +43,19 @@ export function LinhaProduto({
   const detalhe = `${consulta ? "consulta" : "det"}-${p.id}`;
   const grupos = faixa ? p.faixas.filter((f) => f.label === faixa) : p.faixas;
 
+  const semTamanhos = grupos.every((f) => f.label === null);
+
+  if (!consulta && p.categoria === "acessorios") {
+    return (
+      <li className="flex flex-col rounded-xl border border-line bg-white/60 p-3 sm:p-5">
+        <ImagemProduto id={p.id} />
+        <h4 className="font-display text-base font-semibold tracking-tight sm:text-xl">{p.nome}</h4>
+        <p className="mt-auto pt-2 text-sm text-graphite">Preço unitário</p>
+        <Preco grupos={grupos} />
+      </li>
+    );
+  }
+
   const conteudo = (
     <>
       <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
@@ -42,7 +67,9 @@ export function LinhaProduto({
             {faixa ?? categorias.find((c) => c.id === p.categoria)?.nome}
           </span>
         )}
-        {p.pendencia && <span className="u-label text-zg-ink">Em revisão</span>}
+        {p.pendencia && (
+          <span className="u-label text-zg-ink">{semTamanhos ? "Tamanhos por confirmar" : "Em revisão"}</span>
+        )}
       </span>
 
       <span className="flex items-center gap-4 sm:gap-6">
@@ -94,7 +121,14 @@ export function LinhaProduto({
           <div className="fade-up pb-7 sm:grid sm:grid-cols-[minmax(0,12rem)_1fr] sm:gap-6">
             <ImagemProduto id={p.id} />
             <div className="min-w-0">
-              {(grupos.some((f) => f.price !== null) || p.categoria === "polos") && (
+              {semTamanhos ? (
+                <div className="border border-line bg-paper px-5 py-4">
+                  <p className="u-label mb-2 text-graphite">
+                    {p.categoria === "acessorios" ? "Preço unitário" : "Preços em MT"}
+                  </p>
+                  <Preco grupos={grupos} />
+                </div>
+              ) : (
                 <dl
                   className={`grid gap-px border border-line bg-line ${
                     grupos.length === 3 ? "md:grid-cols-3" : grupos.length > 1 ? "sm:grid-cols-2" : ""
@@ -174,7 +208,13 @@ function Categoria({
         </figure>
       </div>
 
-      <ul className="mt-9 border-t border-line">
+      <ul
+        className={
+          id === "acessorios"
+            ? "mt-9 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4"
+            : "mt-9 border-t border-line"
+        }
+      >
         {lista.map((p) => (
           <LinhaProduto key={p.id} p={p} />
         ))}

@@ -26,16 +26,34 @@ test('as variantes partilham tamanhos sem trocar preços', () => {
   assert.deepEqual(precos('camisa-curta'), [550, 600, 650, 680]);
 });
 
-test('a transcrição conserva ambiguidades sem publicar preços de associação incerta', () => {
-  assert.equal(tamanhos('camisa-curta')[1], '1, 12, 14');
-  assert.equal(tamanhos('polo')[0], '8, 10, 10');
-  assert.ok(!faixasDisponiveis.includes('8, 10, 10'));
-  assert.ok(!faixasDisponiveis.includes('1.º grupo'));
-  assert.equal(relatorioValidacao.length, 18);
-  for (const p of produtos) {
-    if (['calca-xadrez', 'calca-tervira'].includes(p.id) || ['polos', 'acessorios'].includes(p.categoria)) {
-      assert.ok(p.pendencia);
-      assert.ok(p.faixas.every((f) => f.price === null));
-    }
+test('polos com os grupos transcritos e preços independentes', () => {
+  for (const id of ['polo', 'polo-bord']) {
+    assert.deepEqual(tamanhos(id), ['8, 10, 10', '12, 14, 16', '16, S, M, L', 'XL, 2XL']);
+    assert.ok(tamanhos(id).every(label => faixasDisponiveis.includes(label)));
+    assert.match(relatorioValidacao.find(p => p.id === id).motivo, /repetição/);
   }
+  assert.deepEqual(precos('polo'), [430, 450, 480, 530]);
+  assert.deepEqual(precos('polo-bord'), [550, 580, 600, 650]);
+});
+
+test('acessórios com preços unitários, sem tamanhos ou pendências', () => {
+  const artigos = produtos.filter(p => p.categoria === 'acessorios');
+  assert.deepEqual(artigos.map(p => p.id), ['meia', 'gravata', 'gorro', 'luvas', 'cascol', 'cinto-crianca', 'cinto-adulto']);
+  for (const artigo of artigos) {
+    assert.deepEqual(artigo.faixas, [{ label: null, price: artigo.id === 'cinto-adulto' ? 250 : 220 }]);
+    assert.equal(artigo.pendencia, undefined);
+  }
+});
+
+test('calças com preços visíveis sem presumir tamanhos nem criar filtros', () => {
+  assert.deepEqual(precos('calca-xadrez'), [900, 1000, 1100]);
+  assert.deepEqual(precos('calca-tervira'), [550, 600]);
+  for (const id of ['calca-xadrez', 'calca-tervira']) {
+    assert.ok(tamanhos(id).every(label => label === null));
+    assert.match(relatorioValidacao.find(p => p.id === id).motivo, /Tamanhos por confirmar/);
+  }
+  assert.equal(tamanhos('camisa-curta')[1], '1, 12, 14');
+  assert.ok(!faixasDisponiveis.includes(null));
+  assert.ok(!faixasDisponiveis.includes('Preço unitário'));
+  assert.ok(!faixasDisponiveis.includes('1.º grupo'));
 });

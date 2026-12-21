@@ -149,8 +149,8 @@ export function Consulta() {
         </div>
 
         <p className="u-label mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-graphite">
-          Selecione um modelo para consultar os grupos de tamanho. Preços por confirmar não entram nos
-          filtros.
+          Selecione um modelo para consultar os preços. Os filtros de tamanho excluem acessórios e modelos sem
+          tamanhos confirmados.
         </p>
       </div>
     </section>
