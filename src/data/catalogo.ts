@@ -43,7 +43,7 @@ export const categorias: Categoria[] = [
     num: "03",
     nome: "Calções e bermudas",
     imagem: "images/calcotes.jpg",
-    legenda: "Creche · Calções com polo azul-claro",
+    legenda: "Calções E.F. brancos · Escola Secundária S. Gabriel",
     resumo: "Calções escolares, calções de educação física e bermudas.",
   },
   {
@@ -75,7 +75,7 @@ export const categorias: Categoria[] = [
     num: "07",
     nome: "T-shirts desportivas",
     imagem: "images/tshirts.jpg",
-    legenda: "Educação física · T-shirt e calções brancos",
+    legenda: "T-shirt E.F. branca · Escola Secundária S. Gabriel",
     resumo: "T-shirt de educação física com bordado.",
   },
   {
