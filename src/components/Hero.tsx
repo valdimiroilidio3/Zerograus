@@ -2,26 +2,42 @@ import { useEffect, useState, useRef, type PointerEvent } from "react";
 import { preload } from "react-dom";
 import casual from "../assets/images/casual.webp";
 import uniforme from "../assets/images/uniforme.webp";
+import portrait from "../assets/images/portrait.webp";
+import casualPortrait from "../assets/images/portrait-casual.webp";
 import { createRipple } from "./liquidRipple";
 import "./Hero.css";
 
 const hover = window.matchMedia("(hover: hover) and (pointer: fine)");
-preload(uniforme, { as: "image", fetchPriority: "high" });
-if (hover.matches) preload(casual, { as: "image", fetchPriority: "high" });
+const vertical = window.matchMedia("(max-aspect-ratio: 1/1)");
+preload(vertical.matches ? portrait : uniforme, {
+  as: "image",
+  fetchPriority: "high",
+});
+if (hover.matches)
+  preload(vertical.matches ? casualPortrait : casual, {
+    as: "image",
+    fetchPriority: "high",
+  });
 
 const headline = ["A identidade", "começa no", "uniforme."];
 
 export function Hero() {
+  const [isPortrait, setPortrait] = useState(vertical.matches);
   const [desktop, setDesktop] = useState(hover.matches);
   const [percent, setPercent] = useState(0);
 
   useEffect(() => {
     const update = () => {
       setDesktop(hover.matches);
+      setPortrait(vertical.matches);
       setPercent(0);
     };
     hover.addEventListener("change", update);
-    return () => hover.removeEventListener("change", update);
+    vertical.addEventListener("change", update);
+    return () => {
+      hover.removeEventListener("change", update);
+      vertical.removeEventListener("change", update);
+    };
   }, []);
 
   const campaign = useRef<HTMLDivElement>(null);
@@ -129,7 +145,7 @@ export function Hero() {
       >
         <div className="campaign-photo">
           <img
-            src={uniforme}
+            src={isPortrait ? portrait : uniforme}
             alt="Três alunos com camisas brancas, gravatas, pulôver azul-marinho e saias xadrez."
             fetchPriority="high"
             className="uniform"
@@ -138,7 +154,7 @@ export function Hero() {
             <>
               <img
                 ref={photo}
-                src={casual}
+                src={isPortrait ? casualPortrait : casual}
                 className="casual"
                 fetchPriority="high"
                 alt=""
