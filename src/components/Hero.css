@@ -233,11 +233,34 @@
 
 /* A lente é independente da roupa revelada pelo scroll. */
 .casual { opacity: 0; }
+/* A máscara é fixa. A imagem compensa exatamente o movimento do recorte:
+   100% de uma camada de 125% corresponde a 125% da fotografia. */
 .wardrobe {
-  mask-image: linear-gradient(174deg, transparent 35%, #000 61%);
-  mask-size: 300% 300%;
-  mask-position: var(--casual, 0%) var(--casual, 0%);
-  mask-repeat: no-repeat;
+  position: absolute;
+  inset: -25% 0 0;
+  transform: translateY(var(--troca, 100%));
+}
+/* Só a faixa de transição precisa de mistura alfa. */
+.wardrobe-edge, .wardrobe-solid {
+  position: absolute;
+  inset: 20% 0 0;
+  overflow: clip;
+}
+.wardrobe-edge {
+  inset: 0 0 80%;
+  mask-image: linear-gradient(transparent, black);
+}
+.wardrobe-edge img { top: 100%; height: 400%; }
+.wardrobe img {
+  transform: translateY(calc(-1.25 * var(--troca, 100%)));
+}
+@keyframes revelar-uniforme {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+@keyframes estabilizar-foto {
+  from { transform: translateY(0); }
+  to { transform: translateY(-125%); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   #topo { --percurso: 85svh; }
@@ -249,9 +272,15 @@
   .campaign {
     position: sticky;
     top: var(--header);
-    --casual: 100%;
+    --troca: 0%;
   }
   @supports (animation-timeline: view()) and (animation-range: exit-crossing) {
+    .wardrobe:not([data-manual]), .wardrobe:not([data-manual]) img {
+      animation: revelar-uniforme cubic-bezier(.333, 0, .667, 1) both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing calc(var(--percurso) * .84);
+    }
+    .wardrobe:not([data-manual]) img { animation-name: estabilizar-foto; }
     .campaign-photo, .campaign-copy {
       animation-range: exit-crossing var(--percurso) exit-crossing 100%;
     }

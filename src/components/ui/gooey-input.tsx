@@ -86,7 +86,7 @@ export function GooeyInput({
     >
       <GooeyFilter filterId={filterId} blur={gooeyBlur} />
       <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0", classNames?.filterWrap)}
-        style={{ filter: reduced ? undefined : `url(#${filterId})` }}>
+        style={{ filter: reduced || !active ? undefined : `url(#${filterId})` }}>
         <motion.div className={cn("absolute inset-y-0 right-0 rounded-full bg-slate-200", classNames?.buttonRow)}
           initial={false} animate={{ left: active ? expandedOffset : 0 }} transition={transition} />
         <motion.div className={cn("absolute inset-y-0 left-0 size-11", classNames?.bubble)}

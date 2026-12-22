@@ -20,7 +20,7 @@ export default function App() {
   }, [intro]);
 
   return (
-    <div className="grain min-h-screen bg-paper">
+    <div className="min-h-screen bg-paper">
       {intro && <Intro onTerminar={terminarIntro} />}
 
       <div inert={intro}>

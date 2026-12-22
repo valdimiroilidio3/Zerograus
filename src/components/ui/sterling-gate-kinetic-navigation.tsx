@@ -170,7 +170,7 @@ export function Component({ links = demoLinks, logo, actions }: Props) {
 
   return (
     <div className="sterling">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-black/10 bg-paper/85 backdrop-blur-xl">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-black/10 bg-paper">
         <div className="nav-row">
           <a href={links[0]?.href ?? "#"} aria-label="Início" className="flex min-h-11 items-center">
             {logo ?? "Sterling Gate"}

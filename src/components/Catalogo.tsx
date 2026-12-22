@@ -1,5 +1,5 @@
 import "./Catalogo.css";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { categorias, mt, produtos, type Produto } from "../data/catalogo";
 import { ImagemProduto } from "./ImagemProduto";
 import { img } from "../data/imagens";
@@ -185,7 +185,7 @@ export function LinhaProduto({
   );
 }
 
-function Categoria({
+const Categoria = memo(function Categoria({
   id,
   num,
   nome,
@@ -252,7 +252,7 @@ function Categoria({
       </ul>
     </section>
   );
-}
+});
 
 export function Catalogo() {
   const ativa = useSecaoAtiva(idsCategorias);
@@ -271,7 +271,7 @@ export function Catalogo() {
         </header>
 
         {/* Filtros por categoria — móvel */}
-        <div className="sticky top-14 z-40 -mx-5 mt-6 border-b border-line bg-paper/95 px-5 py-3 backdrop-blur sm:-mx-8 sm:top-16 sm:px-8 lg:hidden">
+        <div className="sticky top-14 z-40 -mx-5 mt-6 border-b border-line bg-paper px-5 py-3 sm:-mx-8 sm:top-16 sm:px-8 lg:hidden">
           <select
             aria-label="Ir para a categoria"
             className="min-h-11 w-full rounded-xl border border-line bg-paper px-3 text-base font-medium text-ink"
@@ -297,7 +297,7 @@ export function Catalogo() {
                       <a
                         href={`#${c.id}`}
                         aria-current={on ? "true" : undefined}
-                        className={`flex items-baseline gap-3 border-l-2 py-2 pl-3 text-[0.875rem] transition-all duration-300 ${
+                        className={`flex items-baseline gap-3 border-l-2 py-2 pl-3 text-[0.875rem] transition-colors duration-300 ${
                           on
                             ? "border-zg font-semibold text-ink"
                             : "border-transparent text-graphite hover:border-line hover:text-ink"

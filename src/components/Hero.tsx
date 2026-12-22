@@ -25,6 +25,7 @@ export function Hero() {
   const [isPortrait, setPortrait] = useState(vertical.matches);
   const [desktop, setDesktop] = useState(hover.matches);
   const campaign = useRef<HTMLDivElement>(null);
+  const wardrobe = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
   const manual = useRef(false);
 
@@ -33,7 +34,9 @@ export function Hero() {
   useLayoutEffect(() => {
     const panel = campaign.current;
     const control = slider.current;
-    if (!desktop || !panel || !control) return;
+    const layer = wardrobe.current;
+    if (!desktop || !panel || !control || !layer) return;
+    const native = CSS.supports("animation-timeline: view()") && CSS.supports("animation-range: exit-crossing");
     const hero = panel.parentElement!;
     let frame = 0;
     let distance = 0;
@@ -46,7 +49,8 @@ export function Hero() {
       last = t;
       const progress = t * t * (3 - 2 * t);
       const percent = Math.round(progress * 100);
-      panel.style.setProperty("--casual", `${100 * (1 - progress)}%`);
+      if (!native) layer.style.setProperty("--troca", `${progress * 100}%`);
+      if (control.value === String(percent) && control.hasAttribute("aria-valuetext")) return;
       control.value = String(percent);
       control.setAttribute("aria-valuetext", `${percent}% com uniforme`);
     };
@@ -65,6 +69,7 @@ export function Hero() {
     };
     const restore = () => {
       last = -1;
+      layer.removeAttribute("data-manual");
       schedule();
     };
     const observer = new ResizeObserver(measure);
@@ -79,7 +84,7 @@ export function Hero() {
       control.removeEventListener("blur", restore);
       cancelAnimationFrame(frame);
       manual.current = false;
-      panel.style.removeProperty("--casual");
+      layer.style.removeProperty("--troca");
     };
   }, [desktop]);
 
@@ -172,12 +177,14 @@ export function Hero() {
             />
             {desktop && (
               <>
-                <img
-                  src={isPortrait ? casualPortrait : casual}
-                  className="wardrobe"
-                  alt=""
-                  fetchPriority="high"
-                />
+                <div className="wardrobe" ref={wardrobe}>
+                  <div className="wardrobe-edge">
+                    <img src={isPortrait ? casualPortrait : casual} alt="" />
+                  </div>
+                  <div className="wardrobe-solid">
+                    <img src={isPortrait ? casualPortrait : casual} alt="" fetchPriority="high" />
+                  </div>
+                </div>
                 <img
                   ref={photo}
                   src={isPortrait ? casualPortrait : casual}
@@ -254,7 +261,8 @@ export function Hero() {
               leave();
               manual.current = true;
               const percent = event.target.valueAsNumber;
-              campaign.current?.style.setProperty("--casual", `${100 - percent}%`);
+              wardrobe.current?.setAttribute("data-manual", "");
+              wardrobe.current?.style.setProperty("--troca", `${percent}%`);
               event.target.setAttribute("aria-valuetext", `${percent}% com uniforme`);
             }}
             onBlur={() => { manual.current = false; }}

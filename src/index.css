@@ -79,17 +79,6 @@ body {
   line-height: 0.95;
 }
 
-/* papel: grão subtil */
-.grain::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  opacity: 0.1;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.5'/></svg>");
-}
-
 /* ——— reveal ——— */
 .reveal {
   opacity: 0;
@@ -162,9 +151,6 @@ body {
 }
 
 /* A pesquisa expande-se na própria barra, sem modal ou fundo sobre a página. */
-header:has(.pesquisa-nav[data-aberta="true"]) {
-  background: var(--color-paper);
-}
 .pesquisa-nav[data-aberta="true"] + button {
   display: none;
 }
