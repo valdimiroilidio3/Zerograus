@@ -10,6 +10,10 @@ As imagens individuais em `src/assets/produtos/<id>.webp` usam a mesma referênc
 
 Os detalhes, cores e aplicações são exemplos, não especificações comerciais. Para substituir por fotografias oficiais, usar WebP quadrado por produto, atualizar o manifesto e manter as capas na proporção 3:2. Não modificar preços ou tamanhos.
 
+## Fotografia de abertura
+
+As versões `uniforme.webp` e `portrait.webp` usam a mesma edição ilustrativa sobre as fotografias da campanha. Os emblemas da Secundária da Matola e de São Gabriel foram aplicados a partir de `image-9.png` e `image-11.png`, respetivamente. A gravata branca segue a indicação do cliente, não a cor da fotografia de referência.
+
 ## Ícones de contacto
 
 Apple Maps, Google Maps, WhatsApp e telefone usam as imagens fornecidas `image-4.png` a `image-7.png`, respetivamente. As versões WebP de 108 px têm cantos transparentes ou, no Google Maps, o fundo removido. As marcas pertencem aos respetivos titulares.
