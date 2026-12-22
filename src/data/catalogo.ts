@@ -93,7 +93,7 @@ export const categorias: Categoria[] = [
     nome: "Sapatos",
     imagem: "images/sapatos.jpg",
     legenda: "Sapatos escolares · Fivela e atacadores",
-    resumo: "Modelo feminino com fivela e masculino com atacadores. Os preços são iguais para ambos.",
+    resumo: "Modelo feminino com tira em T e fivela lateral. Modelo masculino com atacadores. Os preços são iguais para ambos.",
   },
   {
     id: "acessorios",
