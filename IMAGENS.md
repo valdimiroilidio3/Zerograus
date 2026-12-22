@@ -12,7 +12,7 @@ Os detalhes, cores e aplicações são exemplos, não especificações comerciai
 
 ## Fotografia de abertura
 
-As versões `uniforme.webp` e `portrait.webp` usam a mesma edição ilustrativa sobre as fotografias da campanha. Os emblemas da Secundária da Matola e de São Gabriel foram aplicados a partir de `image-9.png` e `image-11.png`, respetivamente. A gravata branca segue a indicação do cliente, não a cor da fotografia de referência.
+As versões `uniforme.webp` e `portrait.webp` usam a mesma edição ilustrativa sobre as fotografias da campanha. Os emblemas da Secundária da Matola e de São Gabriel foram aplicados a partir de `image-9.png` e `image-11.png`, respetivamente. O polo azul de manga curta segue as referências `image-1.jpeg` e `image-2.jpeg`. A gravata da Matola é preta.
 
 ## Ícones de contacto
 

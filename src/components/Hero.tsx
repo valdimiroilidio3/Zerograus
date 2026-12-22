@@ -166,7 +166,7 @@ export function Hero() {
           <div className="campaign-photo">
             <img
               src={isPortrait ? portrait : uniforme}
-              alt="Da esquerda para a direita: aluno da Ana Mogas, aluna de São Gabriel com camisa azul, emblema branco e calças azul-escuras, e aluna da Secundária da Matola com camisa branca bordada, gravata branca e saia preta."
+              alt="Da esquerda para a direita: aluno da Ana Mogas, aluna de São Gabriel com polo azul-claro de manga curta, emblema branco e calças azul-escuras, e aluna da Secundária da Matola com camisa branca bordada, gravata preta e saia preta."
               fetchPriority="high"
               className="uniform"
             />
