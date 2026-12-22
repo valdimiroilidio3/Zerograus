@@ -87,8 +87,8 @@
   opacity: 1 !important;
   mask-image: radial-gradient(
     circle at var(--x) var(--y),
-    black 1.1cm,
-    transparent 1.5cm
+    black 1.65cm,
+    transparent 2.25cm
   );
 }
 @media (prefers-reduced-motion: reduce) {
@@ -152,13 +152,12 @@
   from { transform: translateY(0); }
   to { transform: translateY(18svh); }
 }
-/* A curva cresce a partir da união das secções. A escala vertical recua
-   mais devagar do que o catálogo sobe, para a borda nunca voltar atrás. */
+/* O deslocamento lateral atravessa a crista sem parar no ponto mais alto.
+   A base permanece presa à união da fotografia com o papel. */
 @keyframes catalog-fill {
-  0% { transform: scale(1, 0); }
-  35% { transform: scale(1.08, 1); }
-  65% { transform: scale(1.45, 0.56); }
-  100% { transform: scale(2, 0); }
+  0% { translate: -17% 0; scale: 1 0; }
+  38% { scale: 1 1; }
+  100% { translate: 17% 0; scale: 1 0; }
 }
 @keyframes catalog-title {
   0%, 8% { opacity: 0; transform: translateY(1rem); }
@@ -169,25 +168,26 @@
   #catalogo {
     position: relative;
     background: var(--color-paper);
-    box-shadow: 0 -16px 40px -22px rgb(0 10 30 / 35%);
+    --fill-height: min(20svh, 22vw, 12rem);
+  }
+  #catalogo::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    bottom: calc(100% - 1px);
+    left: -30%;
+    width: 160%;
+    height: var(--fill-height);
+    background: var(--color-paper);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 160' preserveAspectRatio='none'%3E%3Cpath d='M0 58 C170 58 210 129 390 129 S650 10 840 10 S1090 132 1280 132 S1460 60 1600 60 V160 H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    transform-origin: bottom center;
+    scale: 1 0;
   }
   @supports (animation-timeline: view()) and (animation-range: exit-crossing) {
     #catalogo {
-      --fill-height: min(19svh, 18vw, 11rem);
       view-timeline-name: --catalog;
-      box-shadow: none;
-      overflow-x: clip;
     }
     #catalogo::before {
-      content: "";
-      position: absolute;
-      bottom: calc(100% - 1px);
-      left: 0;
-      width: 100%;
-      height: var(--fill-height);
-      background: var(--color-paper);
-      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-      transform-origin: bottom center;
       animation: catalog-fill ease-in-out both;
     }
     #catalogo .catalog-title {
@@ -217,6 +217,9 @@
   }
   /* Sem timelines, a foto fica presa apenas enquanto a hero sai do ecrã. */
   @supports not ((animation-timeline: view()) and (animation-range: exit-crossing)) {
+    #catalogo:has(.catalog-title.is-in)::before {
+      animation: catalog-fill 1.2s ease-in-out both;
+    }
     .campaign-backdrop {
       bottom: -100%;
     }
@@ -226,4 +229,83 @@
       height: 50%;
     }
   }
+}
+
+/* A lente é independente da roupa revelada pelo scroll. */
+.casual { opacity: 0; }
+/* A máscara é fixa. A imagem compensa exatamente o movimento do recorte:
+   100% de uma camada de 125% corresponde a 125% da fotografia. */
+.wardrobe {
+  position: absolute;
+  inset: -25% 0 0;
+  transform: translateY(var(--troca, 100%));
+}
+/* Só a faixa de transição precisa de mistura alfa. */
+.wardrobe-edge, .wardrobe-solid {
+  position: absolute;
+  inset: 20% 0 0;
+  overflow: clip;
+}
+.wardrobe-edge {
+  inset: 0 0 80%;
+  mask-image: linear-gradient(transparent, black);
+}
+.wardrobe-edge img { top: 100%; height: 400%; }
+.wardrobe img {
+  transform: translateY(calc(-1.25 * var(--troca, 100%)));
+}
+@keyframes revelar-uniforme {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+@keyframes estabilizar-foto {
+  from { transform: translateY(0); }
+  to { transform: translateY(-125%); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #topo { --percurso: 85svh; }
+  #topo::after {
+    content: "";
+    display: block;
+    height: var(--percurso);
+  }
+  .campaign {
+    position: sticky;
+    top: var(--header);
+    --troca: 0%;
+  }
+  @supports (animation-timeline: view()) and (animation-range: exit-crossing) {
+    .wardrobe:not([data-manual]), .wardrobe:not([data-manual]) img {
+      animation: revelar-uniforme cubic-bezier(.333, 0, .667, 1) both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing calc(var(--percurso) * .84);
+    }
+    .wardrobe:not([data-manual]) img { animation-name: estabilizar-foto; }
+    .campaign-photo, .campaign-copy {
+      animation-range: exit-crossing var(--percurso) exit-crossing 100%;
+    }
+  }
+}
+
+/* Na fotografia vertical, reservar o chão para a mensagem da campanha. */
+@media (max-aspect-ratio: 1/1) and (pointer: coarse) {
+  .campaign-photo .uniform {
+    object-position: center max(-15vw, min(0px, 72svh - var(--header) - 161vw));
+  }
+  .campaign-copy {
+    padding-block: 0 max(1.6svh, env(safe-area-inset-bottom));
+  }
+  .campaign-copy h1 {
+    font-size: clamp(1.625rem, min(4.7svh, 9.5vw), 3.6rem);
+    margin-block: 1.2svh;
+  }
+  .campaign-copy h1 > span:not(:first-child) { display: inline; }
+  .campaign-copy h1 > span:last-child::before { content: " "; }
+  .campaign-summary {
+    max-width: 30em;
+    margin-bottom: 1.6svh;
+    font-size: clamp(.875rem, 1.8svh, 1.125rem);
+    line-height: 1.35;
+  }
+  .campaign-copy a { padding-block: .75rem; }
 }

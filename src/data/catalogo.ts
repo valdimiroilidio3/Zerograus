@@ -3,6 +3,7 @@ export type Faixa = {
   /** Sem tamanho aplicável ou correspondência ainda por validar. */
   label: string | null;
   price: number;
+  pares?: readonly (readonly [original: number, europeia: number])[];
 };
 
 export type Produto = {
@@ -43,8 +44,8 @@ export const categorias: Categoria[] = [
     num: "03",
     nome: "Calções e bermudas",
     imagem: "images/calcotes.jpg",
-    legenda: "Calções E.F. brancos · Escola Secundária S. Gabriel",
-    resumo: "Calções escolares, calções de educação física e bermudas.",
+    legenda: "Calções brancos de Educação Física · Escola Secundária S. Gabriel",
+    resumo: "Calções escolares, calções de Educação Física e bermudas.",
   },
   {
     id: "camisas",
@@ -75,8 +76,8 @@ export const categorias: Categoria[] = [
     num: "07",
     nome: "T-shirts desportivas",
     imagem: "images/tshirts.jpg",
-    legenda: "T-shirt E.F. branca · Escola Secundária S. Gabriel",
-    resumo: "T-shirt de educação física com bordado.",
+    legenda: "T-shirt branca de Educação Física · Escola Secundária S. Gabriel",
+    resumo: "T-shirt de Educação Física com bordado.",
   },
   {
     id: "puloveres",
@@ -91,8 +92,8 @@ export const categorias: Categoria[] = [
     num: "09",
     nome: "Sapatos",
     imagem: "images/sapatos.jpg",
-    legenda: "Primária · Sapatos escolares pretos",
-    resumo: "Sapato escolar em três grupos de preço.",
+    legenda: "Sapatos escolares · Fivela e atacadores",
+    resumo: "Modelo feminino com tira em T e fivela lateral. Modelo masculino com atacadores. Os preços são iguais para ambos.",
   },
   {
     id: "acessorios",
@@ -104,7 +105,7 @@ export const categorias: Categoria[] = [
   },
 ];
 
-// Só os rótulos são partilhados. Cada linha tem a sua própria lista de preços em MT.
+// Cada variante tem preços próprios, exceto os dois modelos de sapatos.
 const base = ["22–30", "30–34", "36–44"];
 const curta = ["22–28", "30–34", "36–44"];
 const zg = ["02–05", "06–13", "14–18"];
@@ -133,6 +134,26 @@ function acessorio(id: string, nome: string, valor: number) {
   return produto(id, nome, "acessorios", null, [valor]);
 }
 
+// Cotação 2027, linha «Tamanhos Sapatos». A sequência original reinicia após o 13.
+const gruposSapatos = [
+  { price: 1300, pares: [[7, 27], [8, 28], [9, 29], [10, 30], [11, 31], [12, 32]] },
+  { price: 1500, pares: [[13, 33], [1, 34], [2, 35], [3, 36], [4, 37]] },
+  { price: 1580, pares: [[5, 38], [6, 39], [7, 40], [8, 41], [9, 42], [10, 43]] },
+] as const;
+
+function sapatos(id: string, nome: string): Produto {
+  return {
+    id,
+    nome,
+    categoria: "sapatos",
+    faixas: gruposSapatos.map(({ price, pares }) => ({
+      price,
+      pares,
+      label: pares.map(([original]) => original).join(", "),
+    })),
+  };
+}
+
 export const produtos: Produto[] = [
   produto("calca", "Calça", "calcas", base, [800, 900, 1000]),
   produto("calca-khaki", "Calça Khaki", "calcas", zg, [1000, 1100, 1200]),
@@ -147,7 +168,7 @@ export const produtos: Produto[] = [
 
   produto("calcotes", "Calções", "calcotes", base, [550, 580, 630]),
   produto("calcotes-zg", "Calções ZG", "calcotes", base, [550, 580, 900]),
-  produto("calcotes-ef", "Calções E.F.", "calcotes", curta, [550, 600, 650]),
+  produto("calcotes-ef", "Calções de Educação Física", "calcotes", curta, [550, 600, 650]),
   produto("bermuda-zg", "Bermuda ZG", "calcotes", base, [550, 650, 750]),
 
   produto("camisa-curta", "Camisa curta", "camisas", camisa, [550, 600, 650, 680]),
@@ -175,20 +196,15 @@ export const produtos: Produto[] = [
   produto("polo-bord", "Polo bordada", "polos", polo, [550, 580, 600, 650]),
   produto(
     "tshirt-ef",
-    "T-shirt E.F. bordada",
+    "T-shirt de Educação Física bordada",
     "tshirts",
     ["11, 12", "13, 14, 15, 16", "XS, S, M, L até 2XL"],
     [500, 550, 600],
   ),
   produto("plover", "Plover (pulôver)", "puloveres", treino, [900, 950, 1000]),
   produto("plover-bord", "Plover bordado", "puloveres", treino, [1000, 1050, 1100]),
-  produto(
-    "sapatos",
-    "Sapatos",
-    "sapatos",
-    ["7, 8, 9, 10, 11, 12", "13, 1, 2, 3, 4", "5, 6, 7, 8, 9, 10"],
-    [1300, 1500, 1580],
-  ),
+  sapatos("sapatos-femininos", "Sapatos femininos"),
+  sapatos("sapatos", "Sapatos masculinos"),
 
   acessorio("meia", "Meias", 220),
   acessorio("gravata", "Gravata", 220),

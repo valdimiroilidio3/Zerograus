@@ -10,6 +10,12 @@ As imagens individuais em `src/assets/produtos/<id>.webp` usam a mesma referênc
 
 Os detalhes, cores e aplicações são exemplos, não especificações comerciais. Para substituir por fotografias oficiais, usar WebP quadrado por produto, atualizar o manifesto e manter as capas na proporção 3:2. Não modificar preços ou tamanhos.
 
+## Fotografia de abertura
+
+As versões `uniforme.webp` e `portrait.webp` usam a mesma edição ilustrativa sobre as fotografias da campanha. Os emblemas da Secundária da Matola e de São Gabriel foram aplicados a partir de `image-9.png` e `image-11.png`, respetivamente. O polo azul de manga curta segue as referências `image-1.jpeg` e `image-2.jpeg`. A gravata da Matola é preta.
+
+O sapato feminino na fotografia vertical, na capa e na ficha de produto foi ilustrado com base na referência `IMG_1797.jpeg` (tira em T, fivela lateral e perfurações decorativas).
+
 ## Ícones de contacto
 
-Os ícones `apple-maps`, `google-maps` e `whatsapp` identificam os destinos dos links. Fonte: [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/tree/main/png), [licença Apache 2.0](src/assets/icons/LICENSE.txt). PNGs redimensionados para 72 px e convertidos em WebP. As marcas pertencem aos respetivos titulares.
+Apple Maps, Google Maps, WhatsApp e telefone usam as imagens fornecidas `image-4.png` a `image-7.png`, respetivamente. As versões WebP de 108 px têm cantos transparentes ou, no Google Maps, o fundo removido. As marcas pertencem aos respetivos titulares.

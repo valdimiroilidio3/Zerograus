@@ -7,10 +7,10 @@ const grupos = (id) => produtos.find((p) => p.id === id).faixas;
 const precos = (id) => grupos(id).map((f) => f.price);
 const tamanhos = (id) => grupos(id).map((f) => f.label);
 
-test('33 referências distintas em 10 categorias, começando por Calças', () => {
+test('34 referências distintas em 10 categorias, começando por Calças', () => {
   assert.equal(categorias[0].id, 'calcas');
   assert.equal(categorias.length, 10);
-  assert.equal(produtos.length, 33);
+  assert.equal(produtos.length, 34);
   assert.equal(new Set(produtos.map((p) => p.id)).size, produtos.length);
   assert.deepEqual(new Set(produtos.map((p) => p.categoria)), new Set(categorias.map((c) => c.id)));
 });
@@ -76,4 +76,25 @@ test('cotação 2027: valores das restantes referências em MT', () => {
     sapatos: [1300, 1500, 1580],
   };
   for (const [id, valores] of Object.entries(tabela)) assert.deepEqual(precos(id), valores, id);
+});
+
+test('os dois modelos de sapatos têm os mesmos tamanhos e preços', () => {
+  const sapatos = produtos.filter(p => p.categoria === 'sapatos');
+  assert.deepEqual(sapatos.map(p => p.nome), ['Sapatos femininos', 'Sapatos masculinos']);
+  assert.deepEqual(grupos('sapatos-femininos'), grupos('sapatos'));
+});
+
+test('cada coluna de sapatos reproduz os pares da cotação de 2027', () => {
+  const tabela = [
+    [[7, 8, 9, 10, 11, 12], [27, 28, 29, 30, 31, 32]],
+    [[13, 1, 2, 3, 4], [33, 34, 35, 36, 37]],
+    [[5, 6, 7, 8, 9, 10], [38, 39, 40, 41, 42, 43]],
+  ];
+  for (const [i, { pares, label }] of grupos('sapatos').entries()) {
+    const [originais, europeias] = tabela[i];
+    assert.deepEqual(pares.map(([original]) => original), originais);
+    assert.deepEqual(pares.map(([, eu]) => eu), europeias);
+    assert.equal(label, originais.join(', '));
+    assert.ok(faixasDisponiveis.includes(label));
+  }
 });

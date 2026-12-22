@@ -8,10 +8,11 @@ const fragment = `
 precision highp float;
 uniform sampler2D casual;
 uniform vec2 size, center, drift, imageSize;
-uniform float radius, time, strength;
+uniform float radius, time, strength, halfSide;
 void main() {
-  vec2 pixel = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
-  vec2 delta = (pixel - center) / radius;
+  vec2 local = (gl_FragCoord.xy - vec2(halfSide)) * vec2(1., -1.);
+  vec2 pixel = center + local;
+  vec2 delta = local / radius;
   float r = length(delta);
   if (r > 1.45) { gl_FragColor = vec4(0.); return; }
   vec2 normal = delta / max(r, .001);
@@ -87,24 +88,27 @@ export function createRipple(
     y = 0,
     targetX = 0,
     targetY = 0;
-  // Diâmetro de 3 cm em unidades CSS (96 px por polegada).
-  const radiusCssPx = (1.5 * 96) / 2.54;
-  let radiusPx = radiusCssPx;
-  const resize = new ResizeObserver(() => {
-    const scale = Math.min(devicePixelRatio, 1.5, 2048 / canvas.clientWidth);
-    radiusPx = radiusCssPx * scale;
-    const w = (canvas.width = Math.round(canvas.clientWidth * scale));
-    const h = (canvas.height = Math.round(canvas.clientHeight * scale));
-    gl.viewport(0, 0, w, h);
+  // Diâmetro de 4,5 cm em unidades CSS (96 px por polegada).
+  const radiusCssPx = (2.25 * 96) / 2.54;
+  // O shader só atua até 1,45 raios. Mover uma textura pequena em vez
+  // de pintar um canvas do tamanho do ecrã a cada frame.
+  const side = Math.ceil(3 * radiusCssPx);
+  const pixels = Math.ceil(side * Math.min(devicePixelRatio, 1.5));
+  const scale = pixels / side;
+  const radiusPx = radiusCssPx * scale;
+  canvas.style.width = canvas.style.height = `${side}px`;
+  canvas.width = canvas.height = pixels;
+  gl.viewport(0, 0, pixels, pixels);
+  gl.uniform1f(location("halfSide"), pixels / 2);
+  let w = 0, h = 0;
+  const resize = new ResizeObserver(([entry]) => {
+    w = entry.contentRect.width * scale;
+    h = entry.contentRect.height * scale;
     gl.uniform2f(location("size"), w, h);
     const cover = Math.max(w / image.naturalWidth, h / image.naturalHeight);
-    gl.uniform2f(
-      location("imageSize"),
-      image.naturalWidth * cover,
-      image.naturalHeight * cover,
-    );
+    gl.uniform2f(location("imageSize"), image.naturalWidth * cover, image.naturalHeight * cover);
   });
-  resize.observe(canvas);
+  resize.observe(image);
 
   const draw = (now: number) => {
     const dt = Math.min(64, now - last);
@@ -117,6 +121,7 @@ export function createRipple(
     const dx = targetX - x,
       dy = targetY - y;
     const length = Math.max(r, Math.hypot(dx, dy), 1);
+    canvas.style.transform = `translate3d(${x / scale - side / 2}px, ${y / scale - side / 2}px, 0)`;
     gl.uniform2f(center, x, y);
     gl.uniform2f(drift, dx / length, dy / length);
     gl.uniform1f(radius, Math.max(1, r));
@@ -127,8 +132,9 @@ export function createRipple(
   };
   return {
     move(u: number, v: number) {
-      targetX = u * canvas.width;
-      targetY = v * canvas.height;
+      if (!w || !h) return;
+      targetX = u * w;
+      targetY = v * h;
       active = true;
       if (!frame) {
         x = targetX;
@@ -141,6 +147,7 @@ export function createRipple(
     },
     dispose() {
       cancelAnimationFrame(frame);
+      canvas.width = canvas.height = 1;
       resize.disconnect();
       gl.deleteTexture(texture);
       gl.deleteBuffer(buffer);

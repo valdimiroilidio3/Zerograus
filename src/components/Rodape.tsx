@@ -1,11 +1,17 @@
+import { ArrowUp } from "lucide-react";
 import appleMaps from "../assets/icons/apple-maps.webp";
 import googleMaps from "../assets/icons/google-maps.webp";
+import telefone from "../assets/icons/telefone.webp";
 import whatsapp from "../assets/icons/whatsapp.webp";
 import loja from "../assets/images/loja.webp";
 import { contactos, produtos } from "../data/catalogo";
 import { Logo } from "./Logo";
 
+const acaoContacto =
+  "grid size-11 place-items-center transition-transform motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 focus-visible:outline-orange-400";
+
 function Morada({ morada }: { morada: string }) {
+  const [loja, ...endereco] = morada.split(", ");
   const local = encodeURIComponent(`${contactos.marca}, ${morada}`);
   const mapas = [
     {
@@ -16,8 +22,11 @@ function Morada({ morada }: { morada: string }) {
     { nome: "Apple Maps", icone: appleMaps, url: `https://maps.apple.com/?q=${local}` },
   ];
   return (
-    <li className="flex items-center justify-between gap-4 py-3">
-      <span className="max-w-[30ch] text-sm sm:text-base">{morada}</span>
+    <li className="flex items-center justify-between gap-2 py-4">
+      <div>
+        <p className="font-semibold">{loja}</p>
+        <p className="mt-1 text-sm leading-relaxed text-blue-100/80">{endereco.join(", ")}</p>
+      </div>
       <div className="flex shrink-0 gap-2">
         {mapas.map(({ nome, icone, url }) => (
           <a
@@ -27,9 +36,9 @@ function Morada({ morada }: { morada: string }) {
             rel="noopener noreferrer"
             aria-label={`Abrir ${morada} no ${nome}`}
             title={nome}
-            className="grid size-11 place-items-center rounded-xl bg-white transition-transform motion-safe:hover:-translate-y-0.5 focus-visible:outline-orange-400"
+            className={acaoContacto}
           >
-            <img src={icone} width="24" height="24" alt="" className="size-6 object-contain" />
+            <img src={icone} width="32" height="32" alt="" />
           </a>
         ))}
       </div>
@@ -41,36 +50,23 @@ function Telefone({ numero }: { numero: string }) {
   const internacional = `258${numero.replace(/\s/g, "")}`;
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2">
-      <span className="u-num whitespace-nowrap text-base sm:text-lg">{numero}</span>
-      <div className="flex items-center gap-2 text-sm font-medium">
+      <span className="whitespace-nowrap text-lg font-medium tracking-wide tabular-nums">{numero}</span>
+      <div className="flex shrink-0 gap-2">
         <a
           href={`https://wa.me/${internacional}`}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`WhatsApp: conversar com ${numero}`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-2 sm:px-3 text-zg-deep transition-colors hover:bg-green-50 focus-visible:outline-orange-400"
+          className={acaoContacto}
         >
-          <img src={whatsapp} width="20" height="20" alt="" />
-          WhatsApp
+          <img src={whatsapp} width="32" height="32" alt="" />
         </a>
         <a
           href={`tel:+${internacional}`}
           aria-label={`Ligar para ${numero}`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/35 px-2 sm:px-3 transition-colors hover:bg-white/10 focus-visible:outline-orange-400"
+          className={acaoContacto}
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M4 3h4l2 5-2.5 2.5a15 15 0 0 0 6 6L16 14l5 2v4a1 1 0 0 1-1 1A18 18 0 0 1 3 4a1 1 0 0 1 1-1Z" />
-          </svg>
-          Ligar
+          <img src={telefone} width="32" height="32" alt="" />
         </a>
       </div>
     </li>
@@ -79,70 +75,67 @@ function Telefone({ numero }: { numero: string }) {
 
 export function Rodape() {
   return (
-    <footer id="contactos" className="scroll-mt-16 bg-zg-deep text-paper">
-      <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <div className="reveal grid gap-10 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-6">
-            <a href="#topo" aria-label="Zero Graus Uniformes — início">
-              <Logo variante="rodape" />
-            </a>
-            <img
-              src={loja}
-              alt="Fachada azul da Zero Graus Uniformes"
-              width={680}
-              height={510}
-              loading="lazy"
-              className="mt-6 w-full max-w-lg rounded-lg"
-            />
-          </div>
-
-          <div className="space-y-10 lg:col-span-6">
-            <div>
-              <h2 className="u-label text-paper/75">Localização</h2>
-              <ul className="mt-3 divide-y divide-white/15 border-y border-white/15">
-                {contactos.moradas.map((morada) => (
-                  <Morada key={morada} morada={morada} />
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h2 className="u-label text-paper/75">Contactos · +258</h2>
-              <ul className="mt-3 divide-y divide-white/15 border-y border-white/15">
-                {contactos.telefones.map((numero) => (
-                  <Telefone key={numero} numero={numero} />
-                ))}
-              </ul>
-            </div>
-            <p className="text-sm text-paper/75">{contactos.cotacao} · Preços em meticais (MT)</p>
-          </div>
+    <footer id="contactos" className="scroll-mt-16 bg-linear-to-br from-zg-deep to-[#061932] text-paper">
+      <div className="mx-auto max-w-[1400px] px-5 pt-10 pb-7 sm:px-8 lg:px-12 lg:pt-14">
+        <div className="flex items-center justify-between gap-2 border-b border-white/20 pb-7 lg:pb-10">
+          <a href="#topo" aria-label="Zero Graus Uniformes — início">
+            <Logo variante="rodape" />
+          </a>
+          <a href="#topo" aria-label="Voltar ao topo" className="group flex items-center gap-3 text-sm font-medium">
+            <span className="hidden sm:inline">Voltar ao topo</span>
+            <span className="grid size-11 place-items-center rounded-full border border-white/35 transition-colors group-hover:border-orange-400 group-hover:text-orange-400">
+              <ArrowUp size={20} aria-hidden="true" />
+            </span>
+          </a>
         </div>
 
-        <nav
-          aria-label="Rodapé"
-          className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-paper/20 pt-8"
-        >
-          {[
-            ["#topo", "Início"],
-            ["#catalogo", "Catálogo"],
-            ["#tamanhos", "Tamanhos e preços"],
-            ["#contactos", "Contactos"],
-          ].map(([href, texto]) => (
-            <a
-              key={href}
-              href={href}
-              className="text-[0.875rem] font-medium text-paper/80 transition-colors hover:text-zg"
-            >
-              {texto}
-            </a>
-          ))}
-          <span className="u-label ml-auto text-paper/50">{produtos.length} referências · 2027</span>
-        </nav>
+        <div className="grid items-start gap-9 py-9 md:grid-cols-2 lg:grid-cols-3 lg:gap-12 lg:py-12 xl:gap-16">
+          <section className="lg:col-start-3 lg:row-start-1">
+            <h2 className="flex items-baseline justify-between gap-2 font-display text-2xl font-semibold tracking-tight">
+              Contactos <span className="u-label text-orange-300">+258</span>
+            </h2>
+            <ul className="mt-4 divide-y divide-white/15 border-t border-white/20">
+              {contactos.telefones.map((numero) => (
+                <Telefone key={numero} numero={numero} />
+              ))}
+            </ul>
+          </section>
+          <section className="lg:col-start-2 lg:row-start-1">
+            <h2 className="font-display text-2xl font-semibold tracking-tight">Lojas</h2>
+            <ul className="mt-4 divide-y divide-white/15 border-t border-white/20">
+              {contactos.moradas.map((morada) => (
+                <Morada key={morada} morada={morada} />
+              ))}
+            </ul>
+          </section>
+          <img
+            src={loja}
+            alt="Fachada azul da Zero Graus Uniformes"
+            width={680}
+            height={510}
+            loading="lazy"
+            className="aspect-4/3 w-full rounded-2xl object-cover md:col-span-2 md:aspect-[2.6] lg:col-span-1 lg:col-start-1 lg:row-start-1 lg:aspect-4/3"
+          />
+        </div>
 
-        <p className="u-label mt-8 max-w-[80ch] leading-[1.9] text-paper/70">
-          Zero Graus Serviços, EI — Prestação de serviços e uniformes.
-          <br />
-          Imagens ilustrativas. Os acabamentos podem variar consoante o modelo.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-white/20 py-5">
+          <nav aria-label="Rodapé" className="flex flex-wrap gap-x-5 sm:gap-x-7">
+            {[
+              ["#topo", "Início"],
+              ["#catalogo", "Catálogo"],
+              ["#acessorios", "Acessórios"],
+            ].map(([href, texto]) => (
+              <a key={href} href={href} className="flex min-h-11 items-center text-sm font-medium transition-colors hover:text-orange-300">
+                {texto}
+              </a>
+            ))}
+          </nav>
+          <p className="text-sm text-blue-100/85">{contactos.cotacao} · {produtos.length} referências · Preços em meticais (MT)</p>
+        </div>
+        <div className="flex flex-wrap justify-between gap-x-6 gap-y-2 pt-6 text-xs leading-relaxed text-blue-100/75">
+          <p>Zero Graus Serviços, EI — Prestação de serviços e uniformes.</p>
+          <p>Imagens ilustrativas. Os acabamentos podem variar consoante o modelo.</p>
+        </div>
       </div>
     </footer>
   );

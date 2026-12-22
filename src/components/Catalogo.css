@@ -1,0 +1,112 @@
+/* Paleta das capas: fundo suave e contraste para o número da categoria. */
+#calcas    { --tom: #e4e9f1; --acento: #365378; }
+#saias     { --tom: #dcefe3; --acento: #226046; }
+#calcotes  { --tom: #d6eaff; --acento: #145c94; }
+#camisas   { --tom: #f0f6fb; --acento: #3d5977; }
+#treino    { --tom: #f9ded3; --acento: #963c22; }
+#polos     { --tom: #fff0cb; --acento: #80530c; }
+#tshirts   { --tom: #d4eceb; --acento: #14605f; }
+#puloveres { --tom: #f2e4d8; --acento: #74462f; }
+#sapatos   { --tom: #e0eae6; --acento: #305c54; }
+#acessorios { --tom: #ffe3c6; --acento: #94420d; }
+
+#catalogo {
+  overflow-x: clip;
+  --onda: clamp(3.25rem, 9vw, 8rem);
+}
+.categorias {
+  margin-top: calc(var(--onda) + 1rem);
+  --color-graphite: #474f58;
+  --color-line: rgb(23 40 58 / 16%);
+}
+.categoria {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: calc(var(--onda) + 2rem);
+}
+.categoria:last-child { padding-bottom: 5rem; }
+
+/* Os fundos atravessam o índice sem deslocar a grelha nem os links. */
+.categoria-fundo {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset-block: 0 -1px;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: var(--tom);
+  color: var(--tom);
+}
+@media (width >= 64rem) {
+  .categoria-fundo {
+    /* Compensar metade da coluna do índice e do espaço entre colunas. */
+    left: calc(50% - (190px + 3rem) / 2);
+  }
+}
+.categoria-onda {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  width: 140%;
+  left: -20%;
+  height: var(--onda);
+  transform-origin: center bottom;
+}
+.categoria:nth-child(even) .categoria-onda { scale: -1 1; }
+.categoria button[aria-expanded]:hover { background: rgb(255 255 255 / 35%); }
+
+/* O topo da cor sobe em arco e assenta. Sem listeners ou alterações de altura. */
+@keyframes encher-categoria {
+  from { transform: translateX(-12%) scaleY(0.18); }
+  40% { transform: translateX(0) scaleY(1); }
+  to { transform: translateX(12%) scaleY(0.42); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    .categoria { view-timeline-name: --entrada-categoria; }
+    .categoria-onda {
+      animation: encher-categoria ease-in-out both;
+      animation-timeline: --entrada-categoria;
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+/* Em navegadores sem timelines, acompanhar a primeira revelação do título. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports not ((animation-timeline: view()) and (animation-range: entry)) {
+    .categoria:has(.reveal.is-in) .categoria-onda {
+      animation: encher-categoria 1s ease-in-out both;
+    }
+    .categoria:not(:has(.reveal.is-in)) .categoria-onda {
+      transform: translateX(-12%) scaleY(0.18);
+    }
+  }
+}
+
+/* A capa abre em arco a partir do lado do título. No telemóvel, cada
+   elemento segue a própria entrada, mesmo quando ficam em linhas distintas. */
+.categoria-capa { --origem: 30%; }
+.categoria:nth-child(even) .categoria-capa { --origem: 70%; }
+@keyframes apresentar-tema {
+  from { opacity: 0; transform: translateY(2rem); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes abrir-capa {
+  from { clip-path: ellipse(85% 0% at var(--origem) 0%); transform: scale(1.09); }
+  to { clip-path: ellipse(125% 135% at var(--origem) 0%); transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry-crossing) {
+    .categoria .reveal { transition: none; opacity: 1; transform: none; }
+    .categoria-tema { animation: apresentar-tema ease-out both; }
+    .categoria-capa img { animation: abrir-capa ease-out both; }
+    .categoria-tema, .categoria-capa img {
+      animation-timeline: view();
+      animation-range: entry-crossing 0% entry-crossing min(90%, 45vh);
+    }
+  }
+  @supports not ((animation-timeline: view()) and (animation-range: entry-crossing)) {
+    .categoria-capa.is-in img { animation: abrir-capa 850ms ease-out both; }
+  }
+}

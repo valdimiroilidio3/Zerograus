@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useState, useRef, type PointerEvent } from "react";
 import { preload } from "react-dom";
 import casual from "../assets/images/casual.webp";
 import uniforme from "../assets/images/uniforme.webp";
@@ -19,18 +19,79 @@ if (hover.matches)
     fetchPriority: "high",
   });
 
-const headline = ["A identidade", "começa no", "uniforme."];
+const headline = ["Ano novo.", "Uniforme", "novo."];
 
 export function Hero() {
   const [isPortrait, setPortrait] = useState(vertical.matches);
   const [desktop, setDesktop] = useState(hover.matches);
-  const [percent, setPercent] = useState(0);
+  const campaign = useRef<HTMLDivElement>(null);
+  const wardrobe = useRef<HTMLDivElement>(null);
+  const slider = useRef<HTMLInputElement>(null);
+  const manual = useRef(false);
+
+  // A distância que a fotografia fica fixa é o percurso da troca de roupa.
+  // Atualizar só a máscara, sem renderizar novamente a hero a cada scroll.
+  useLayoutEffect(() => {
+    const panel = campaign.current;
+    const control = slider.current;
+    const layer = wardrobe.current;
+    if (!desktop || !panel || !control || !layer) return;
+    const native = CSS.supports("animation-timeline: view()") && CSS.supports("animation-range: exit-crossing");
+    const hero = panel.parentElement!;
+    let frame = 0;
+    let distance = 0;
+    let start = 0;
+    let last = -1;
+    const sync = () => {
+      if (manual.current) return;
+      const t = distance > 0 ? Math.min(1, Math.max(0, (scrollY - start) / distance)) : 1;
+      if (last === t) return;
+      last = t;
+      const progress = t * t * (3 - 2 * t);
+      const percent = Math.round(progress * 100);
+      if (!native) layer.style.setProperty("--troca", `${progress * 100}%`);
+      if (control.value === String(percent) && control.hasAttribute("aria-valuetext")) return;
+      control.value = String(percent);
+      control.setAttribute("aria-valuetext", `${percent}% com uniforme`);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        sync();
+      });
+    };
+    const measure = () => {
+      const header = parseFloat(getComputedStyle(hero).paddingTop);
+      start = hero.getBoundingClientRect().top + scrollY;
+      // Reservar os últimos 16% para ver o conjunto antes da onda.
+      distance = (hero.offsetHeight - panel.offsetHeight - header) * 0.84;
+      sync();
+    };
+    const restore = () => {
+      last = -1;
+      layer.removeAttribute("data-manual");
+      schedule();
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(hero);
+    observer.observe(panel);
+    window.addEventListener("scroll", schedule, { passive: true });
+    control.addEventListener("blur", restore);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      control.removeEventListener("blur", restore);
+      cancelAnimationFrame(frame);
+      manual.current = false;
+      layer.style.removeProperty("--troca");
+    };
+  }, [desktop]);
 
   useEffect(() => {
     const update = () => {
       setDesktop(hover.matches);
       setPortrait(vertical.matches);
-      setPercent(0);
     };
     hover.addEventListener("change", update);
     vertical.addEventListener("change", update);
@@ -87,7 +148,6 @@ export function Hero() {
       (event.target instanceof HTMLInputElement && event.buttons)
     )
       return leave();
-    if (percent) setPercent(0);
     if (ripple.current) {
       image.classList.remove("lens");
       ripple.current.move(u, v);
@@ -101,6 +161,7 @@ export function Hero() {
   return (
     <section id="topo" aria-labelledby="hero-title" className="pt-14 sm:pt-16">
       <div
+        ref={campaign}
         className="campaign"
         onPointerMove={desktop ? reveal : undefined}
         onPointerLeave={leave}
@@ -110,19 +171,26 @@ export function Hero() {
           <div className="campaign-photo">
             <img
               src={isPortrait ? portrait : uniforme}
-              alt="Alunos da Ana Mogas com calças e saias cinzentas, camisas brancas e pulôver azul-marinho. Emblema bordado no peito e em branco nas gravatas."
+              alt="Da esquerda para a direita: aluno da Ana Mogas, aluna de São Gabriel com polo azul-claro de manga curta, emblema branco e calças azul-escuras, e aluna da Secundária da Matola com camisa branca bordada, gravata preta e saia preta."
               fetchPriority="high"
               className="uniform"
             />
             {desktop && (
               <>
+                <div className="wardrobe" ref={wardrobe}>
+                  <div className="wardrobe-edge">
+                    <img src={isPortrait ? casualPortrait : casual} alt="" />
+                  </div>
+                  <div className="wardrobe-solid">
+                    <img src={isPortrait ? casualPortrait : casual} alt="" fetchPriority="high" />
+                  </div>
+                </div>
                 <img
                   ref={photo}
                   src={isPortrait ? casualPortrait : casual}
                   className="casual"
                   fetchPriority="high"
                   alt=""
-                  style={{ opacity: percent / 100 }}
                 />
                 <canvas ref={canvas} aria-hidden="true" />
               </>
@@ -140,32 +208,28 @@ export function Hero() {
             className="u-display"
             aria-label={headline.join(" ")}
           >
-            {headline.map((line) => (
+            {headline.map((line, i) => (
               <span
                 key={line}
-                className="block whitespace-pre"
+                className={`block whitespace-pre ${i === headline.length - 1 ? "text-orange-400" : ""}`}
                 aria-hidden="true"
               >
                 {Array.from(line, (letter, index) => (
                   <span key={index} className="hero-letter">
-                    <span
-                      className={letter === "." ? "text-orange-400" : undefined}
-                    >
-                      {letter}
-                    </span>
+                    <span>{letter}</span>
                   </span>
                 ))}
               </span>
             ))}
           </h1>
           <p className="campaign-summary">
-            Uniformes escolares que unem conforto, confiança e identidade.
+            Da camisa aos sapatos, tudo para o regresso às aulas.
           </p>
           <a
             href="#catalogo"
-            className="inline-flex items-center gap-6 rounded-full bg-[#ff832f] px-7 py-4 font-semibold text-[#091529] transition-colors hover:bg-orange-300"
+            className="inline-flex items-center gap-3 rounded-full bg-[#ff832f] px-5 py-4 text-sm sm:gap-6 sm:px-7 sm:text-base font-semibold text-[#091529] transition-colors hover:bg-orange-300"
           >
-            Explorar catálogo
+            Ver modelos e preços
             <svg
               aria-hidden="true"
               width="20"
@@ -184,19 +248,22 @@ export function Hero() {
           <input
             type="range"
             className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:bottom-6 focus-visible:right-6 accent-orange-400"
-            value={percent}
+            ref={slider}
             min="0"
             max="100"
-            step="5"
+            step="1"
             aria-label="Comparar roupa casual e uniforme escolar"
-            aria-valuetext={`${Math.round(percent)}% sem uniforme`}
             onChange={(event) => {
               leave();
-              setPercent(event.target.valueAsNumber);
+              manual.current = true;
+              const percent = event.target.valueAsNumber;
+              wardrobe.current?.setAttribute("data-manual", "");
+              wardrobe.current?.style.setProperty("--troca", `${percent}%`);
+              event.target.setAttribute("aria-valuetext", `${percent}% com uniforme`);
             }}
-            onBlur={() => setPercent(0)}
+            onBlur={() => { manual.current = false; }}
             onKeyDown={(event) => {
-              if (event.key === "Escape") setPercent(0);
+              if (event.key === "Escape") event.currentTarget.blur();
             }}
           />
         )}

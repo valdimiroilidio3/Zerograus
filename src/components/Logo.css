@@ -38,27 +38,28 @@
   padding-left: 0.4em;
 }
 .marca-rodape {
-  font-size: 1.875rem;
+  font-size: clamp(1.6rem, 4.2vw, 2.625rem);
   color: white;
+  gap: .32em;
 }
 .marca-rodape img {
-  width: 2em;
-  height: 2em;
-  padding: 0.25em;
-  background: #fff;
-  border-radius: 24%;
+  width: 1.9em;
+  height: 1.9em;
 }
 .marca-rodape .marca-nome > span {
-  color: #d1def0;
+  color: #c3d9f4;
+  font-size: .35em;
+  letter-spacing: .42em;
+  margin-top: .7em;
 }
 @media (prefers-reduced-motion: no-preference) {
   .marca-intro img {
     animation: marca-entrada 0.85s cubic-bezier(.18,.8,.2,1) both;
   }
-  .marca-nav img {
+  :is(.marca-nav, .marca-rodape) img {
     transition: transform 0.4s cubic-bezier(.2,.75,.3,1);
   }
-  a:is(:hover, :focus-visible) .marca-nav img {
+  a:is(:hover, :focus-visible) :is(.marca-nav, .marca-rodape) img {
     transform: rotate(-7deg) scale(1.06);
   }
 }

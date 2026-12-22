@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { Catalogo } from "./components/Catalogo";
-import { Consulta } from "./components/Consulta";
 import { Hero } from "./components/Hero";
 import { Intro } from "./components/Intro";
 import { Nav } from "./components/Nav";
@@ -21,7 +20,7 @@ export default function App() {
   }, [intro]);
 
   return (
-    <div className="grain min-h-screen bg-paper">
+    <div className="min-h-screen bg-paper">
       {intro && <Intro onTerminar={terminarIntro} />}
 
       <div inert={intro}>
@@ -37,7 +36,6 @@ export default function App() {
         <main>
           <Hero />
           <Catalogo />
-          <Consulta />
         </main>
 
         <Rodape />

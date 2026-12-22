@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
@@ -14,6 +14,7 @@ const demoLinks = ["About us", "Our work", "Services", "Blog", "Contact us"].map
 type Props = {
   links?: readonly { href: string; texto: string }[];
   logo?: ReactNode;
+  actions?: ReactNode;
 };
 
 function AmbientShapes({ active }: { active: number | null }) {
@@ -90,15 +91,55 @@ function AmbientShapes({ active }: { active: number | null }) {
   );
 }
 
-export function Component({ links = demoLinks, logo }: Props) {
+export function Component({ links = demoLinks, logo, actions }: Props) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [active, setActive] = useState<number | null>(null);
-  const close = () => {
+  const close = useCallback(() => {
     setActive(null);
     setIsMenuOpen(false);
-  };
+  }, []);
+
+  useEffect(() => {
+    const mobile = matchMedia("(width < 64rem) and (pointer: coarse)");
+    let start: Touch | null = null;
+    const reset = () => { start = null; };
+    const begin = (event: TouchEvent) => {
+      reset();
+      const panel = dialog.current;
+      if (!mobile.matches || event.touches.length !== 1 || !panel || panel.open !== isMenuOpen) return;
+      if (!isMenuOpen && document.querySelector('dialog[open], .pesquisa-nav[data-aberta="true"]')) return;
+      if (panel.closest("[inert]") || (event.target instanceof Element &&
+        event.target.closest("input, select, textarea, [contenteditable]"))) return;
+
+      // Só aceitar gestos iniciados junto à margem correspondente.
+      const touch = event.touches[0];
+      const edge = Math.min(80, window.innerWidth * 0.2);
+      if (isMenuOpen ? touch.clientX <= edge : touch.clientX >= window.innerWidth - edge) {
+        start = touch;
+      }
+    };
+    const end = (event: TouchEvent) => {
+      const origin = start;
+      reset();
+      const touch = event.changedTouches[0];
+      if (!origin || !touch || touch.identifier !== origin.identifier) return;
+      const dx = touch.clientX - origin.clientX;
+      const dy = touch.clientY - origin.clientY;
+      if (Math.abs(dx) < 55 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+      if (isMenuOpen && dx > 0) close();
+      if (!isMenuOpen && dx < 0) setIsMenuOpen(true);
+    };
+    document.addEventListener("touchstart", begin, { passive: true });
+    document.addEventListener("touchend", end, { passive: true });
+    document.addEventListener("touchcancel", reset, { passive: true });
+    return () => {
+      document.removeEventListener("touchstart", begin);
+      document.removeEventListener("touchend", end);
+      document.removeEventListener("touchcancel", reset);
+    };
+  }, [isMenuOpen, close]);
 
   useLayoutEffect(() => {
     const panel = dialog.current;
@@ -129,22 +170,25 @@ export function Component({ links = demoLinks, logo }: Props) {
 
   return (
     <div className="sterling">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-black/10 bg-paper/85 backdrop-blur-xl">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-black/10 bg-paper">
         <div className="nav-row">
           <a href={links[0]?.href ?? "#"} aria-label="Início" className="flex min-h-11 items-center">
             {logo ?? "Sterling Gate"}
           </a>
-          <button
-            className="nav-close-btn"
-            type="button"
-            aria-label="Abrir menu"
-            aria-controls={id}
-            aria-expanded={isMenuOpen}
-            aria-haspopup="dialog"
-            onClick={() => setIsMenuOpen(true)}
-          >
-            <Menu aria-hidden="true" size={26} strokeWidth={1.7} />
-          </button>
+          <div className="flex items-center gap-1 sm:gap-3">
+            {actions}
+            <button
+              className="nav-close-btn"
+              type="button"
+              aria-label="Abrir menu"
+              aria-controls={id}
+              aria-expanded={isMenuOpen}
+              aria-haspopup="dialog"
+              onClick={() => setIsMenuOpen(true)}
+            >
+              <Menu aria-hidden="true" size={26} strokeWidth={1.7} />
+            </button>
+          </div>
         </div>
       </header>
       <dialog
