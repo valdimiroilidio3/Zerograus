@@ -1,3 +1,4 @@
+import { Search, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { categorias, faixasDisponiveis, produtos } from "../data/catalogo";
 
@@ -20,7 +21,8 @@ const indice = produtos.map((produto) => ({
 export function Consulta() {
   const [faixa, setFaixa] = useState<string | null>(null);
   const [termo, setTermo] = useState("");
-  const [aberto, setAberto] = useState(false);
+  const [categoriaId, setCategoriaId] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
   const busca = useRef<HTMLInputElement>(null);
   const palavras = termo
     .replace(/\be\.?f\b\.?/gi, "Educação Física")
@@ -28,165 +30,122 @@ export function Consulta() {
     .map(normalizar)
     .filter(Boolean);
   const pesquisando = palavras.length > 0;
+  const modelos = indice.filter(({ produto }) => !categoriaId || produto.categoria === categoriaId);
+  const tamanhos = faixasDisponiveis.filter((label) =>
+    modelos.some(({ produto }) => produto.faixas.some((f) => f.label === label)),
+  );
   const resultados = pesquisando
-    ? indice.filter(
+    ? modelos.filter(
         ({ produto, nome, categoria }) =>
           palavras.every((parte) => nome.includes(parte) || categoria.includes(parte)) &&
           (!faixa || produto.faixas.some((f) => f.label === faixa)),
       )
     : [];
 
-  return (
-    <section id="tamanhos" className="scroll-mt-16 border-t border-line bg-paper-2/60">
-      <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <header className="reveal grid gap-6 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <p className="u-label text-zg-ink">Tamanhos e preços</p>
-            <h2 className="u-display mt-5 text-[clamp(2.25rem,6vw,4.5rem)]">Encontre o seu modelo.</h2>
-          </div>
-          <p className="max-w-[46ch] text-[0.975rem] leading-relaxed text-graphite lg:col-span-5">
-            Escreva o nome do artigo ou da categoria. Use os filtros para escolher o tamanho.
-          </p>
-        </header>
+  function limpar() {
+    setTermo("");
+    setCategoriaId("");
+    setFaixa(null);
+  }
 
-        {/* Pesquisa */}
-        <div className="reveal mt-10">
-          <label htmlFor="busca" className="sr-only">
-            Pesquisar modelo
-          </label>
-          <div className="flex items-center gap-3 border-b border-ink pb-3">
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="text-graphite">
-              <circle cx="7" cy="7" r="5.2" stroke="currentColor" strokeWidth="1.4" fill="none" />
-              <path d="M11 11l4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-            </svg>
+  return (
+    <>
+      <button
+        type="button"
+        className="nav-close-btn"
+        aria-label="Pesquisar no catálogo"
+        aria-haspopup="dialog"
+        aria-controls="pesquisa"
+        onClick={() => {
+          dialog.current?.showModal();
+          busca.current?.focus();
+        }}
+      >
+        <Search aria-hidden="true" size={23} strokeWidth={1.7} />
+      </button>
+      <dialog
+        id="pesquisa"
+        ref={dialog}
+        aria-label="Pesquisar no catálogo"
+        onClose={limpar}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current?.close();
+        }}
+        className="fixed inset-x-0 top-3 mx-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1rem)] max-w-3xl overflow-y-auto overscroll-contain rounded-2xl bg-paper text-ink shadow-2xl backdrop:bg-slate-950/45 backdrop:backdrop-blur-sm sm:top-[8dvh] sm:max-h-[84dvh] sm:rounded-3xl"
+      >
+        <div className="px-4 pb-5 sm:px-8 sm:pb-7">
+          <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-paper py-3 sm:gap-4 sm:py-5">
+            <Search aria-hidden="true" size={22} strokeWidth={1.7} className="shrink-0 text-zg-deep" />
             <input
               ref={busca}
               id="busca"
+              aria-label="Pesquisar modelo"
               autoComplete="off"
               type="search"
               value={termo}
-              onChange={(e) => setTermo(e.target.value)}
-              placeholder="Saia xadrez, calça, polo bordada…"
-              className="min-w-0 flex-1 bg-transparent font-display text-lg font-medium tracking-tight text-ink placeholder:font-sans placeholder:text-[0.95rem] placeholder:font-normal placeholder:tracking-normal placeholder:text-graphite/70 focus:outline-none sm:text-xl"
+              onChange={(event) => setTermo(event.target.value)}
+              placeholder="Artigo ou categoria"
+              className="min-h-11 min-w-0 flex-1 bg-transparent text-base focus-visible:outline-zg-deep placeholder:text-graphite sm:text-xl"
             />
-            {termo && (
-              <button
-                type="button"
-                onClick={() => {
-                  setTermo("");
-                  busca.current?.focus();
+            <button type="button" className="nav-close-btn" aria-label="Fechar pesquisa" onClick={() => dialog.current?.close()}>
+              <X size={23} strokeWidth={1.7} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="mt-4 grid gap-2 min-[540px]:grid-cols-2 sm:gap-4">
+            <label className="min-w-0">
+              <span className="u-label text-graphite">Categoria</span>
+              <select
+                value={categoriaId}
+                onChange={(event) => {
+                  setCategoriaId(event.target.value);
+                  setFaixa(null);
                 }}
-                className="u-label text-graphite transition-colors hover:text-ink"
+                className="mt-2 min-h-11 w-full truncate rounded-xl border border-line bg-white px-2 text-base sm:px-3"
               >
-                Limpar
-              </button>
+                <option value="">Todas</option>
+                {categorias.map(({ id, nome }) => <option key={id} value={id}>{nome}</option>)}
+              </select>
+            </label>
+            <label className="min-w-0">
+              <span className="u-label text-graphite">Tamanho</span>
+              <select
+                id="filtros-tamanho"
+                value={faixa ?? ""}
+                disabled={!tamanhos.length}
+                onChange={(event) => setFaixa(event.target.value || null)}
+                className="mt-2 min-h-11 w-full truncate rounded-xl border border-line bg-white px-2 text-base disabled:text-graphite sm:px-3"
+              >
+                <option value="">{tamanhos.length ? "Todos" : "Sem tamanho"}</option>
+                {tamanhos.map((label) => <option key={label}>{label}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-2 text-sm">
+            <p role="status" className="text-graphite">
+              {pesquisando
+                ? `${resultados.length} ${resultados.length === 1 ? "resultado" : "resultados"}`
+                : "Escreva para ver os artigos."}
+            </p>
+            {(termo || categoriaId || faixa) && (
+              <button type="button" className="min-h-11 font-medium text-zg-ink" onClick={() => {
+                limpar();
+                busca.current?.focus();
+              }}>Limpar</button>
             )}
           </div>
+          {pesquisando && (resultados.length ? (
+            <ul className="border-t border-line">
+              {resultados.map(({ produto }) => (
+                <LinhaProduto key={produto.id} p={produto} consulta faixa={faixa} />
+              ))}
+            </ul>
+          ) : (
+            <p className="py-6 text-center text-graphite">
+              Nenhum artigo encontrado. Experimente outro termo{faixa || categoriaId ? " ou limpe os filtros" : ""}.
+            </p>
+          ))}
         </div>
-
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            aria-expanded={aberto}
-            aria-controls="filtros-tamanho"
-            onClick={() => setAberto(!aberto)}
-            className="inline-flex items-center gap-3 rounded-full border border-ink px-5 py-3 text-sm font-medium transition-colors hover:bg-paper aria-expanded:bg-ink aria-expanded:text-paper"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden="true"
-            >
-              <path d="M2 6h3m4 0h9M2 14h9m4 0h3" />
-              <circle cx="7" cy="6" r="2" />
-              <circle cx="13" cy="14" r="2" />
-            </svg>
-            Filtrar por tamanho
-            <svg
-              width="12"
-              height="8"
-              viewBox="0 0 12 8"
-              fill="none"
-              aria-hidden="true"
-              className={`transition-transform ${aberto ? "rotate-180" : ""}`}
-            >
-              <path d="m1 1 5 5 5-5" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
-          </button>
-          {faixa && (
-            <button
-              type="button"
-              aria-label={`Remover filtro de tamanho ${faixa}`}
-              onClick={() => setFaixa(null)}
-              className="inline-flex items-center gap-3 rounded-full bg-paper px-4 py-2 text-sm text-zg-ink"
-            >
-              {faixa}{" "}
-              <span aria-hidden="true" className="text-lg">
-                ×
-              </span>
-            </button>
-          )}
-        </div>
-
-        <div id="filtros-tamanho" hidden={!aberto} className="mt-5">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Faixas de tamanho">
-            <button
-              type="button"
-              onClick={() => setFaixa(null)}
-              aria-pressed={faixa === null}
-              className={`u-label min-h-11 max-w-full rounded-full border px-4 py-2.5 transition-colors duration-300 ${
-                faixa === null
-                  ? "border-ink bg-ink text-paper"
-                  : "border-line bg-paper text-graphite hover:border-ink hover:text-ink"
-              }`}
-            >
-              Todas
-            </button>
-            {faixasDisponiveis.map((f) => {
-              const on = faixa === f;
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setFaixa(on ? null : f)}
-                  aria-pressed={on}
-                  className={`u-label min-h-11 max-w-full rounded-full border px-4 py-2.5 transition-colors duration-300 ${
-                    on
-                      ? "border-zg-ink bg-zg-ink text-paper"
-                      : "border-line bg-paper text-graphite hover:border-ink hover:text-ink"
-                  }`}
-                >
-                  {f}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <p role="status" className="u-label text-graphite [&:not(:empty)]:mt-8">
-          {pesquisando && `${resultados.length} ${resultados.length === 1 ? "resultado" : "resultados"}`}
-        </p>
-        {pesquisando && (
-          <div className="mt-4 border-t border-ink">
-            {resultados.length === 0 ? (
-              <p className="py-8 text-center text-graphite">
-                Nenhum artigo encontrado. Experimente outro termo
-                {faixa ? " ou remova o filtro de tamanho" : ""}.
-              </p>
-            ) : (
-              <ul>
-                {resultados.map(({ produto }) => (
-                  <LinhaProduto key={produto.id} p={produto} consulta faixa={faixa} />
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-      </div>
-    </section>
+      </dialog>
+    </>
   );
 }

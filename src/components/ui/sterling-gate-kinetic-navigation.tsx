@@ -14,6 +14,7 @@ const demoLinks = ["About us", "Our work", "Services", "Blog", "Contact us"].map
 type Props = {
   links?: readonly { href: string; texto: string }[];
   logo?: ReactNode;
+  actions?: ReactNode;
 };
 
 function AmbientShapes({ active }: { active: number | null }) {
@@ -90,7 +91,7 @@ function AmbientShapes({ active }: { active: number | null }) {
   );
 }
 
-export function Component({ links = demoLinks, logo }: Props) {
+export function Component({ links = demoLinks, logo, actions }: Props) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -108,6 +109,7 @@ export function Component({ links = demoLinks, logo }: Props) {
       reset();
       const panel = dialog.current;
       if (!mobile.matches || event.touches.length !== 1 || !panel || panel.open !== isMenuOpen) return;
+      if (!isMenuOpen && document.querySelector("dialog[open]")) return;
       if (panel.closest("[inert]") || (event.target instanceof Element &&
         event.target.closest("input, select, textarea, [contenteditable]"))) return;
 
@@ -173,17 +175,20 @@ export function Component({ links = demoLinks, logo }: Props) {
           <a href={links[0]?.href ?? "#"} aria-label="Início" className="flex min-h-11 items-center">
             {logo ?? "Sterling Gate"}
           </a>
-          <button
-            className="nav-close-btn"
-            type="button"
-            aria-label="Abrir menu"
-            aria-controls={id}
-            aria-expanded={isMenuOpen}
-            aria-haspopup="dialog"
-            onClick={() => setIsMenuOpen(true)}
-          >
-            <Menu aria-hidden="true" size={26} strokeWidth={1.7} />
-          </button>
+          <div className="flex items-center gap-1 sm:gap-3">
+            {actions}
+            <button
+              className="nav-close-btn"
+              type="button"
+              aria-label="Abrir menu"
+              aria-controls={id}
+              aria-expanded={isMenuOpen}
+              aria-haspopup="dialog"
+              onClick={() => setIsMenuOpen(true)}
+            >
+              <Menu aria-hidden="true" size={26} strokeWidth={1.7} />
+            </button>
+          </div>
         </div>
       </header>
       <dialog

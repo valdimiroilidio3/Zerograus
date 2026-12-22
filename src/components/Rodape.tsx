@@ -119,11 +119,10 @@ export function Rodape() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-white/20 py-5">
-          <nav aria-label="Rodapé" className="grid grid-cols-[1fr_auto] gap-x-4 sm:flex sm:flex-wrap sm:gap-x-7">
+          <nav aria-label="Rodapé" className="flex flex-wrap gap-x-5 sm:gap-x-7">
             {[
               ["#topo", "Início"],
               ["#catalogo", "Catálogo"],
-              ["#tamanhos", "Tamanhos e preços"],
               ["#acessorios", "Acessórios"],
             ].map(([href, texto]) => (
               <a key={href} href={href} className="flex min-h-11 items-center text-sm font-medium transition-colors hover:text-orange-300">
