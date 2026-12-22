@@ -1,9 +1,13 @@
 import appleMaps from "../assets/icons/apple-maps.webp";
 import googleMaps from "../assets/icons/google-maps.webp";
+import telefone from "../assets/icons/telefone.webp";
 import whatsapp from "../assets/icons/whatsapp.webp";
 import loja from "../assets/images/loja.webp";
 import { contactos, produtos } from "../data/catalogo";
 import { Logo } from "./Logo";
+
+const acaoContacto =
+  "grid size-11 place-items-center transition-transform motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 focus-visible:outline-orange-400";
 
 function Morada({ morada }: { morada: string }) {
   const local = encodeURIComponent(`${contactos.marca}, ${morada}`);
@@ -27,9 +31,9 @@ function Morada({ morada }: { morada: string }) {
             rel="noopener noreferrer"
             aria-label={`Abrir ${morada} no ${nome}`}
             title={nome}
-            className="grid size-11 place-items-center rounded-xl bg-white transition-transform motion-safe:hover:-translate-y-0.5 focus-visible:outline-orange-400"
+            className={acaoContacto}
           >
-            <img src={icone} width="24" height="24" alt="" className="size-6 object-contain" />
+            <img src={icone} width="36" height="36" alt="" />
           </a>
         ))}
       </div>
@@ -42,35 +46,22 @@ function Telefone({ numero }: { numero: string }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2">
       <span className="u-num whitespace-nowrap text-base sm:text-lg">{numero}</span>
-      <div className="flex items-center gap-2 text-sm font-medium">
+      <div className="flex shrink-0 gap-2">
         <a
           href={`https://wa.me/${internacional}`}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`WhatsApp: conversar com ${numero}`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-2 sm:px-3 text-zg-deep transition-colors hover:bg-green-50 focus-visible:outline-orange-400"
+          className={acaoContacto}
         >
-          <img src={whatsapp} width="20" height="20" alt="" />
-          WhatsApp
+          <img src={whatsapp} width="36" height="36" alt="" />
         </a>
         <a
           href={`tel:+${internacional}`}
           aria-label={`Ligar para ${numero}`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/35 px-2 sm:px-3 transition-colors hover:bg-white/10 focus-visible:outline-orange-400"
+          className={acaoContacto}
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M4 3h4l2 5-2.5 2.5a15 15 0 0 0 6 6L16 14l5 2v4a1 1 0 0 1-1 1A18 18 0 0 1 3 4a1 1 0 0 1 1-1Z" />
-          </svg>
-          Ligar
+          <img src={telefone} width="36" height="36" alt="" />
         </a>
       </div>
     </li>

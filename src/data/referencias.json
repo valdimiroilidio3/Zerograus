@@ -99,8 +99,12 @@
     "alt": "Pulôver escolar azul-marinho com bordado da Escola Mãe Ana Mogas.",
     "origem": "src/assets/images/uniforme.webp"
   },
+  "sapatos-femininos": {
+    "alt": "Sapato escolar feminino preto de biqueira redonda com tira e fivela prateada.",
+    "origem": "src/assets/images/sapatos.webp"
+  },
   "sapatos": {
-    "alt": "Sapatos escolares pretos de atacadores com meias brancas.",
+    "alt": "Sapato escolar masculino preto com atacadores e sola baixa.",
     "origem": "src/assets/images/sapatos.webp"
   },
   "meia": {

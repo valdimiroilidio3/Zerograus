@@ -27,6 +27,42 @@ function Preco({ grupos }: { grupos: Produto["faixas"] }) {
   );
 }
 
+function NumeracaoSapatos({ grupos }: { grupos: Produto["faixas"] }) {
+  return (
+    <div className="grid gap-3">
+      {grupos.map(({ label, price, pares }) => (
+        <div key={label} className="overflow-hidden rounded-xl border border-line bg-paper">
+          <table className="w-full table-fixed text-center text-sm @2xl:text-base">
+            <caption className="u-num border-b border-line bg-paper-2 px-3 py-2 text-right text-lg font-medium text-zg-ink">
+              {mt(price)}
+            </caption>
+            <tbody className="divide-y divide-line">
+              <tr>
+                <th scope="row" className="w-20 px-2 py-2 text-left text-xs font-medium @xl:w-28 @xl:px-4 @xl:text-sm">
+                  Original
+                </th>
+                {pares?.map(([original, eu]) => (
+                  <th key={eu} scope="col" className="u-num border-l border-line py-2 font-medium">
+                    {original}
+                  </th>
+                ))}
+              </tr>
+              <tr className="bg-zg-deep/5 text-zg-deep">
+                <th scope="row" className="px-2 py-2 text-left text-xs font-medium @xl:px-4 @xl:text-sm">
+                  Europeia
+                </th>
+                {pares?.map(([, eu]) => (
+                  <td key={eu} className="u-num border-l border-line py-2 font-semibold">{eu}</td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function LinhaProduto({
   p,
   consulta = false,
@@ -115,7 +151,9 @@ export function LinhaProduto({
           <div className="fade-up pb-7 @max-xl:[&>div:first-child]:mx-auto @xl:grid @xl:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] @xl:gap-5">
             <ImagemProduto id={p.id} />
             <div className="min-w-0">
-              {semTamanhos ? (
+              {p.categoria === "sapatos" ? (
+                <NumeracaoSapatos grupos={grupos} />
+              ) : semTamanhos ? (
                 <div className="border border-line bg-paper px-5 py-4">
                   <p className="u-label mb-2 text-graphite">
                     {p.categoria === "acessorios" ? "Preço unitário" : "Preços em MT"}
@@ -226,20 +264,16 @@ export function Catalogo() {
 
         {/* Filtros por categoria — móvel */}
         <div className="sticky top-14 z-40 -mx-5 mt-6 border-b border-line bg-paper/95 px-5 py-3 backdrop-blur sm:-mx-8 sm:top-16 sm:px-8 lg:hidden">
-          <div className="flex gap-2 overflow-x-auto pb-1" role="list">
+          <select
+            aria-label="Ir para a categoria"
+            className="min-h-11 w-full rounded-xl border border-line bg-paper px-3 text-base font-medium text-ink"
+            value={ativa}
+            onChange={(event) => { window.location.hash = event.target.value; }}
+          >
             {categorias.map((c) => (
-              <a
-                key={c.id}
-                href={`#${c.id}`}
-                role="listitem"
-                className={`u-label inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 py-2 transition-colors ${
-                  ativa === c.id ? "border-ink bg-ink text-paper" : "border-line text-graphite"
-                }`}
-              >
-                {c.num} {c.nome}
-              </a>
+              <option key={c.id} value={c.id}>{c.num} · {c.nome}</option>
             ))}
-          </div>
+          </select>
         </div>
 
         <div className="mt-8 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-12">

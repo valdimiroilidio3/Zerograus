@@ -41,19 +41,29 @@ export function useSecaoAtiva(ids: string[]): string {
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
 
-    const io = new IntersectionObserver(
-      (entradas) => {
-        const visivel = entradas
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (visivel) setAtiva(visivel.target.id);
-      },
-      { rootMargin: "-20% 0px -60% 0px", threshold: 0 },
-    );
-
-    seccoes.forEach((s) => io.observe(s));
-    return () => io.disconnect();
-  }, [ids.join("|")]);
+    // Observar uma linha abaixo do cabeçalho e do seletor fixos, mesmo
+    // em modo paisagem. Margens percentuais não seguem a altura da janela.
+    let observer: IntersectionObserver;
+    const observar = () => {
+      observer?.disconnect();
+      const linha = Math.min(156, window.innerHeight - 1);
+      const fundo = window.innerHeight - linha - 1;
+      observer = new IntersectionObserver(
+        (entradas) => {
+          const atual = entradas.find((e) => e.isIntersecting);
+          if (atual) setAtiva(atual.target.id);
+        },
+        { rootMargin: `-${linha}px 0px -${fundo}px 0px` },
+      );
+      seccoes.forEach((s) => observer.observe(s));
+    };
+    observar();
+    window.addEventListener("resize", observar);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", observar);
+    };
+  }, [ids]);
 
   return ativa;
 }
