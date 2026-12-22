@@ -230,3 +230,30 @@
     }
   }
 }
+
+/* A lente é independente da roupa revelada pelo scroll. */
+.casual { opacity: 0; }
+.wardrobe {
+  mask-image: linear-gradient(174deg, transparent 35%, #000 61%);
+  mask-size: 300% 300%;
+  mask-position: var(--casual, 0%) var(--casual, 0%);
+  mask-repeat: no-repeat;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #topo { --percurso: 85svh; }
+  #topo::after {
+    content: "";
+    display: block;
+    height: var(--percurso);
+  }
+  .campaign {
+    position: sticky;
+    top: var(--header);
+    --casual: 100%;
+  }
+  @supports (animation-timeline: view()) and (animation-range: exit-crossing) {
+    .campaign-photo, .campaign-copy {
+      animation-range: exit-crossing var(--percurso) exit-crossing 100%;
+    }
+  }
+}
