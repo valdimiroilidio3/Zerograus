@@ -1,3 +1,4 @@
+import "./Catalogo.css";
 import { useState } from "react";
 import { categorias, mt, produtos, type Produto } from "../data/catalogo";
 import { ImagemProduto } from "./ImagemProduto";
@@ -205,12 +206,17 @@ function Categoria({
   const invertido = indice % 2 === 1;
 
   return (
-    <section id={id} className="scroll-mt-32 lg:scroll-mt-24 border-t border-line pt-12 first:border-t-0 lg:pt-16">
+    <section id={id} className="categoria scroll-mt-32 pt-12 lg:scroll-mt-24 lg:pt-16">
+      <div className="categoria-fundo" aria-hidden="true">
+        <svg className="categoria-onda" viewBox="0 0 1440 120" preserveAspectRatio="none">
+          <path fill="currentColor" d="M0 68 C240 160 430 -50 780 30 S1190 126 1440 42 V120 H0Z" />
+        </svg>
+      </div>
       <div className="grid gap-7 lg:grid-cols-12 lg:items-end lg:gap-10">
         <div className={`reveal lg:col-span-6 ${invertido ? "lg:order-2" : ""}`}>
-          <p className="u-label flex flex-wrap items-center gap-x-3 gap-y-1 text-zg-ink">
+          <p className="u-label flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--acento)]">
             <span className="u-num">{num}</span>
-            <span className="h-px w-6 bg-zg" aria-hidden="true" />
+            <span className="h-px w-6 bg-current" aria-hidden="true" />
             {lista.length} {lista.length === 1 ? "referência" : "referências"}
           </p>
           <h3 className="u-display mt-4 text-[clamp(2rem,5.5vw,3.25rem)] text-ink">{nome}</h3>
@@ -276,9 +282,9 @@ export function Catalogo() {
           </select>
         </div>
 
-        <div className="mt-8 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-12">
+        <div className="categorias lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-12">
           {/* Índice lateral */}
-          <aside className="hidden lg:block">
+          <aside className="relative z-10 hidden pt-16 lg:block">
             <nav className="sticky top-28" aria-label="Índice de categorias">
               <p className="u-label border-b border-line pb-3 text-graphite">Índice</p>
               <ol className="mt-3">
@@ -306,7 +312,7 @@ export function Catalogo() {
           </aside>
 
           {/* Secções */}
-          <div className="space-y-0">
+          <div className="min-w-0">
             {categorias.map((c, i) => (
               <Categoria key={c.id} {...c} indice={i} />
             ))}
