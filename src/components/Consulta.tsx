@@ -1,5 +1,6 @@
-import { Search, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { X } from "lucide-react";
+import GooeyInput from "@/components/ui/gooey-input";
+import { useEffect, useRef, useState } from "react";
 import { categorias, faixasDisponiveis, produtos } from "../data/catalogo";
 
 import { LinhaProduto } from "./Catalogo";
@@ -22,8 +23,25 @@ export function Consulta() {
   const [faixa, setFaixa] = useState<string | null>(null);
   const [termo, setTermo] = useState("");
   const [categoriaId, setCategoriaId] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null);
-  const busca = useRef<HTMLInputElement>(null);
+  const [aberta, setAberta] = useState(false);
+  const raiz = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!aberta) return;
+    function fora(event: Event) {
+      if (event.target instanceof Node && !raiz.current?.contains(event.target)) {
+        setAberta(false);
+        limpar();
+      }
+    }
+    document.addEventListener("pointerdown", fora);
+    document.addEventListener("focusin", fora);
+    return () => {
+      document.removeEventListener("pointerdown", fora);
+      document.removeEventListener("focusin", fora);
+    };
+  }, [aberta]);
+
   const palavras = termo
     .replace(/\be\.?f\b\.?/gi, "Educação Física")
     .split(/\s+/)
@@ -48,50 +66,43 @@ export function Consulta() {
     setFaixa(null);
   }
 
+  function fechar() {
+    setAberta(false);
+    limpar();
+    raiz.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+  }
+
   return (
-    <>
-      <button
-        type="button"
-        className="nav-close-btn"
-        aria-label="Pesquisar no catálogo"
-        aria-haspopup="dialog"
-        aria-controls="pesquisa"
-        onClick={() => {
-          dialog.current?.showModal();
-          busca.current?.focus();
+    <div ref={raiz} className="pesquisa-nav flex items-center gap-2" data-aberta={aberta}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && aberta && !event.defaultPrevented) fechar();
+      }}>
+      <GooeyInput
+        open={aberta}
+        onOpenChange={(open) => open ? setAberta(true) : fechar()}
+        inputId="busca"
+        controls="pesquisa"
+        label="Pesquisar no catálogo"
+        placeholder="Pesquisar"
+        value={termo}
+        onValueChange={setTermo}
+        collapsedWidth={44}
+        expandedWidth={330}
+        expandedOffset={54}
+        classNames={{
+          buttonRow: aberta ? "bg-[#e7ebef]" : "bg-transparent",
+          bubbleSurface: "bg-[#e7ebef]",
+          root: aberta ? "max-w-[calc(100%-3.25rem)]" : undefined,
         }}
-      >
-        <Search aria-hidden="true" size={23} strokeWidth={1.7} />
-      </button>
-      <dialog
-        id="pesquisa"
-        ref={dialog}
-        aria-label="Pesquisar no catálogo"
-        onClose={limpar}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) dialog.current?.close();
-        }}
-        className="fixed inset-x-0 top-3 mx-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1rem)] max-w-3xl overflow-y-auto overscroll-contain rounded-2xl bg-paper text-ink shadow-2xl backdrop:bg-slate-950/45 backdrop:backdrop-blur-sm sm:top-[8dvh] sm:max-h-[84dvh] sm:rounded-3xl"
-      >
-        <div className="px-4 pb-5 sm:px-8 sm:pb-7">
-          <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-paper py-3 sm:gap-4 sm:py-5">
-            <Search aria-hidden="true" size={22} strokeWidth={1.7} className="shrink-0 text-zg-deep" />
-            <input
-              ref={busca}
-              id="busca"
-              aria-label="Pesquisar modelo"
-              autoComplete="off"
-              type="search"
-              value={termo}
-              onChange={(event) => setTermo(event.target.value)}
-              placeholder="Artigo ou categoria"
-              className="min-h-11 min-w-0 flex-1 bg-transparent text-base focus-visible:outline-zg-deep placeholder:text-graphite sm:text-xl"
-            />
-            <button type="button" className="nav-close-btn" aria-label="Fechar pesquisa" onClick={() => dialog.current?.close()}>
-              <X size={23} strokeWidth={1.7} aria-hidden="true" />
-            </button>
-          </div>
-          <div className="mt-4 grid gap-2 min-[540px]:grid-cols-2 sm:gap-4">
+      />
+      {aberta && (
+        <button type="button" className="nav-close-btn shrink-0" aria-label="Fechar pesquisa" onClick={fechar}>
+          <X size={22} strokeWidth={1.7} aria-hidden="true" />
+        </button>
+      )}
+      <div id="pesquisa" hidden={!aberta} className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--bar-height))] overflow-y-auto overscroll-contain border-b border-black/10 bg-paper shadow-[0_16px_28px_-24px_#10284955]">
+        <div className="mx-auto max-w-3xl px-5 py-4 sm:px-8 sm:py-6">
+          <div className="grid gap-3 min-[540px]:grid-cols-2 sm:gap-5">
             <label className="min-w-0">
               <span className="u-label text-graphite">Categoria</span>
               <select
@@ -100,7 +111,7 @@ export function Consulta() {
                   setCategoriaId(event.target.value);
                   setFaixa(null);
                 }}
-                className="mt-2 min-h-11 w-full truncate rounded-xl border border-line bg-white px-2 text-base sm:px-3"
+                className="mt-1 min-h-11 w-full truncate rounded-full border border-black/10 bg-transparent px-3 text-base sm:px-4"
               >
                 <option value="">Todas</option>
                 {categorias.map(({ id, nome }) => <option key={id} value={id}>{nome}</option>)}
@@ -129,7 +140,7 @@ export function Consulta() {
             {(termo || categoriaId || faixa) && (
               <button type="button" className="min-h-11 font-medium text-zg-ink" onClick={() => {
                 limpar();
-                busca.current?.focus();
+                raiz.current?.querySelector("input")?.focus();
               }}>Limpar</button>
             )}
           </div>
@@ -145,7 +156,7 @@ export function Consulta() {
             </p>
           ))}
         </div>
-      </dialog>
-    </>
+      </div>
+    </div>
   );
 }

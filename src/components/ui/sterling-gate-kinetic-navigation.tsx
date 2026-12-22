@@ -109,7 +109,7 @@ export function Component({ links = demoLinks, logo, actions }: Props) {
       reset();
       const panel = dialog.current;
       if (!mobile.matches || event.touches.length !== 1 || !panel || panel.open !== isMenuOpen) return;
-      if (!isMenuOpen && document.querySelector("dialog[open]")) return;
+      if (!isMenuOpen && document.querySelector('dialog[open], .pesquisa-nav[data-aberta="true"]')) return;
       if (panel.closest("[inert]") || (event.target instanceof Element &&
         event.target.closest("input, select, textarea, [contenteditable]"))) return;
 

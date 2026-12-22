@@ -19,7 +19,7 @@ if (hover.matches)
     fetchPriority: "high",
   });
 
-const headline = ["A identidade", "começa no", "uniforme."];
+const headline = ["Vista a sua", "escola com", "orgulho."];
 
 export function Hero() {
   const [isPortrait, setPortrait] = useState(vertical.matches);
@@ -220,13 +220,13 @@ export function Hero() {
             ))}
           </h1>
           <p className="campaign-summary">
-            Uniformes escolares que unem conforto, confiança e identidade.
+            Da camisa bordada aos sapatos, encontre o uniforme certo para a sua escola.
           </p>
           <a
             href="#catalogo"
-            className="inline-flex items-center gap-6 rounded-full bg-[#ff832f] px-7 py-4 font-semibold text-[#091529] transition-colors hover:bg-orange-300"
+            className="inline-flex items-center gap-3 rounded-full bg-[#ff832f] px-5 py-4 text-sm sm:gap-6 sm:px-7 sm:text-base font-semibold text-[#091529] transition-colors hover:bg-orange-300"
           >
-            Explorar catálogo
+            Ver modelos e preços
             <svg
               aria-hidden="true"
               width="20"

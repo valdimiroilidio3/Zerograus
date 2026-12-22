@@ -160,3 +160,29 @@ body {
     animation: none;
   }
 }
+
+/* A pesquisa expande-se na própria barra, sem modal ou fundo sobre a página. */
+header:has(.pesquisa-nav[data-aberta="true"]) {
+  background: var(--color-paper);
+}
+.pesquisa-nav[data-aberta="true"] + button {
+  display: none;
+}
+@media (width < 48rem) {
+  .nav-row:has(.pesquisa-nav[data-aberta="true"]) > a {
+    display: none;
+  }
+  .nav-row:has(.pesquisa-nav[data-aberta="true"]) > div,
+  .pesquisa-nav[data-aberta="true"] {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #pesquisa:not([hidden]) > div { animation: fadeUp .28s ease-out both; }
+}
+.pesquisa-nav input:focus-visible {
+  border-radius: 999px;
+  outline: 1px solid #31587e;
+  outline-offset: 0;
+}
