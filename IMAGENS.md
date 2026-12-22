@@ -12,7 +12,7 @@ Os detalhes, cores e aplicações são exemplos, não especificações comerciai
 
 ## Fotografia de abertura
 
-As versões `uniforme.webp` e `portrait.webp` usam a mesma edição ilustrativa sobre as fotografias da campanha. Os emblemas da Secundária da Matola e de São Gabriel foram aplicados a partir de `image-9.png` e `image-11.png`, respetivamente. O polo azul de manga curta segue as referências `image-1.jpeg` e `image-2.jpeg`. A gravata da Matola é preta.
+As versões `uniforme.webp` e `portrait.webp` usam a mesma edição ilustrativa sobre as fotografias da campanha. O polo cinzento da aluna do centro, combinado com calças azul-escuras, usa o emblema laranja do Colégio Emmanuel sem fundo, fornecido em `image-12.png`. O emblema da Secundária da Matola foi aplicado a partir de `image-9.png`. A gravata da Matola é preta. A fivela e a presilha do cinto do aluno à esquerda foram adaptadas da fotografia fornecida `image-13.png`.
 
 O sapato feminino na fotografia vertical, na capa e na ficha de produto foi ilustrado com base na referência `IMG_1797.jpeg` (tira em T, fivela lateral e perfurações decorativas).
 
