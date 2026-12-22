@@ -76,7 +76,7 @@ export const categorias: Categoria[] = [
     num: "07",
     nome: "T-shirts desportivas",
     imagem: "images/tshirts.jpg",
-    legenda: "T-shirt branca de Educação Física · Escola Secundária S. Gabriel",
+    legenda: "T-shirt branca de Educação Física · Externato Luz do Dia",
     resumo: "T-shirt de Educação Física com bordado.",
   },
   {
