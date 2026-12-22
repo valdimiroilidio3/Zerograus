@@ -19,7 +19,7 @@ if (hover.matches)
     fetchPriority: "high",
   });
 
-const headline = ["Vista a sua", "escola com", "orgulho."];
+const headline = ["Ano novo.", "Uniforme", "novo."];
 
 export function Hero() {
   const [isPortrait, setPortrait] = useState(vertical.matches);
@@ -208,26 +208,22 @@ export function Hero() {
             className="u-display"
             aria-label={headline.join(" ")}
           >
-            {headline.map((line) => (
+            {headline.map((line, i) => (
               <span
                 key={line}
-                className="block whitespace-pre"
+                className={`block whitespace-pre ${i === headline.length - 1 ? "text-orange-400" : ""}`}
                 aria-hidden="true"
               >
                 {Array.from(line, (letter, index) => (
                   <span key={index} className="hero-letter">
-                    <span
-                      className={letter === "." ? "text-orange-400" : undefined}
-                    >
-                      {letter}
-                    </span>
+                    <span>{letter}</span>
                   </span>
                 ))}
               </span>
             ))}
           </h1>
           <p className="campaign-summary">
-            Da camisa bordada aos sapatos, encontre o uniforme certo para a sua escola.
+            Da camisa aos sapatos, tudo para o regresso às aulas.
           </p>
           <a
             href="#catalogo"
