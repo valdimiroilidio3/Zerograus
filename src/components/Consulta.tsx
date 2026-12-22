@@ -22,7 +22,11 @@ export function Consulta() {
   const [termo, setTermo] = useState("");
   const [aberto, setAberto] = useState(false);
   const busca = useRef<HTMLInputElement>(null);
-  const palavras = termo.split(/\s+/).map(normalizar).filter(Boolean);
+  const palavras = termo
+    .replace(/\be\.?f\b\.?/gi, "Educação Física")
+    .split(/\s+/)
+    .map(normalizar)
+    .filter(Boolean);
   const pesquisando = palavras.length > 0;
   const resultados = pesquisando
     ? indice.filter(
@@ -134,7 +138,7 @@ export function Consulta() {
               type="button"
               onClick={() => setFaixa(null)}
               aria-pressed={faixa === null}
-              className={`u-label rounded-full border px-4 py-2.5 transition-all duration-300 ${
+              className={`u-label min-h-11 max-w-full rounded-full border px-4 py-2.5 transition-colors duration-300 ${
                 faixa === null
                   ? "border-ink bg-ink text-paper"
                   : "border-line bg-paper text-graphite hover:border-ink hover:text-ink"
@@ -150,7 +154,7 @@ export function Consulta() {
                   type="button"
                   onClick={() => setFaixa(on ? null : f)}
                   aria-pressed={on}
-                  className={`u-label rounded-full border px-4 py-2.5 transition-all duration-300 ${
+                  className={`u-label min-h-11 max-w-full rounded-full border px-4 py-2.5 transition-colors duration-300 ${
                     on
                       ? "border-zg-ink bg-zg-ink text-paper"
                       : "border-line bg-paper text-graphite hover:border-ink hover:text-ink"

@@ -87,8 +87,8 @@
   opacity: 1 !important;
   mask-image: radial-gradient(
     circle at var(--x) var(--y),
-    black 1.1cm,
-    transparent 1.5cm
+    black 1.65cm,
+    transparent 2.25cm
   );
 }
 @media (prefers-reduced-motion: reduce) {

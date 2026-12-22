@@ -43,8 +43,8 @@ export const categorias: Categoria[] = [
     num: "03",
     nome: "Calções e bermudas",
     imagem: "images/calcotes.jpg",
-    legenda: "Calções E.F. brancos · Escola Secundária S. Gabriel",
-    resumo: "Calções escolares, calções de educação física e bermudas.",
+    legenda: "Calções brancos de Educação Física · Escola Secundária S. Gabriel",
+    resumo: "Calções escolares, calções de Educação Física e bermudas.",
   },
   {
     id: "camisas",
@@ -75,8 +75,8 @@ export const categorias: Categoria[] = [
     num: "07",
     nome: "T-shirts desportivas",
     imagem: "images/tshirts.jpg",
-    legenda: "T-shirt E.F. branca · Escola Secundária S. Gabriel",
-    resumo: "T-shirt de educação física com bordado.",
+    legenda: "T-shirt branca de Educação Física · Escola Secundária S. Gabriel",
+    resumo: "T-shirt de Educação Física com bordado.",
   },
   {
     id: "puloveres",
@@ -147,7 +147,7 @@ export const produtos: Produto[] = [
 
   produto("calcotes", "Calções", "calcotes", base, [550, 580, 630]),
   produto("calcotes-zg", "Calções ZG", "calcotes", base, [550, 580, 900]),
-  produto("calcotes-ef", "Calções E.F.", "calcotes", curta, [550, 600, 650]),
+  produto("calcotes-ef", "Calções de Educação Física", "calcotes", curta, [550, 600, 650]),
   produto("bermuda-zg", "Bermuda ZG", "calcotes", base, [550, 650, 750]),
 
   produto("camisa-curta", "Camisa curta", "camisas", camisa, [550, 600, 650, 680]),
@@ -175,7 +175,7 @@ export const produtos: Produto[] = [
   produto("polo-bord", "Polo bordada", "polos", polo, [550, 580, 600, 650]),
   produto(
     "tshirt-ef",
-    "T-shirt E.F. bordada",
+    "T-shirt de Educação Física bordada",
     "tshirts",
     ["11, 12", "13, 14, 15, 16", "XS, S, M, L até 2XL"],
     [500, 550, 600],

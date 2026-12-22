@@ -87,8 +87,8 @@ export function createRipple(
     y = 0,
     targetX = 0,
     targetY = 0;
-  // Diâmetro de 3 cm em unidades CSS (96 px por polegada).
-  const radiusCssPx = (1.5 * 96) / 2.54;
+  // Diâmetro de 4,5 cm em unidades CSS (96 px por polegada).
+  const radiusCssPx = (2.25 * 96) / 2.54;
   let radiusPx = radiusCssPx;
   const resize = new ResizeObserver(() => {
     const scale = Math.min(devicePixelRatio, 1.5, 2048 / canvas.clientWidth);

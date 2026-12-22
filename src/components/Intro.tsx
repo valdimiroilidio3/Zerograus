@@ -1,6 +1,37 @@
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
 
+// O Vite integra as imagens no HTML. Usar a transferência já feita, sem
+// descarregar dados adicionais, mesmo onde não existe navigator.connection.
+function ritmoEntrada() {
+  const [pagina] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  const rede = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection;
+  const transferencia = pagina ? Math.max(0, pagina.responseEnd - pagina.fetchStart) : 0;
+  const lenta = ["slow-2g", "2g", "3g"].includes(rede?.effectiveType ?? "");
+  const atraso = Math.min(1000, Math.max(lenta ? 750 : 0, transferencia * 0.35));
+  const duracao = 2050 + Math.random() * 280 + atraso;
+
+  // Variar as acelerações e os pontos de pausa, sem inverter a contagem.
+  const etapas = [
+    [0, 0],
+    [0.26 + Math.random() * 0.06, 30 + Math.random() * 14],
+    [0.57 + Math.random() * 0.06, 70 + Math.random() * 12],
+    [0.81, 93 + Math.random() * 4],
+    [1, 100],
+  ];
+  return (tempo: number) => {
+    const t = tempo / duracao;
+    for (let i = 1; i < etapas.length; i++) {
+      const [fim, ate] = etapas[i];
+      if (t >= fim) continue;
+      const [inicio, de] = etapas[i - 1];
+      const x = (t - inicio) / (fim - inicio);
+      return de + (ate - de) * x * x * (3 - 2 * x);
+    }
+    return 100;
+  };
+}
+
 /** A entrada acompanha a preparação das imagens, não os bytes da rede. */
 export function Intro({ onTerminar }: { onTerminar: () => void }) {
   const [progress, setProgress] = useState(0);
@@ -25,7 +56,10 @@ export function Intro({ onTerminar }: { onTerminar: () => void }) {
       image.decode().then(settled, settled);
     }
 
+    const ritmo = ritmoEntrada();
     let start: number | undefined;
+    let anterior = 0;
+    let mostrado = 0;
     let frame: number;
     let exit: number;
     let finish: number;
@@ -44,11 +78,13 @@ export function Intro({ onTerminar }: { onTerminar: () => void }) {
       if (reduced.matches) {
         if (target === 1 && elapsed >= 120) return complete();
       } else {
-        // Usar tempo decorrido, independentemente da taxa de atualização.
-        const t = Math.min(1, elapsed / 1450);
-        const shown = Math.min(target, t * t * (3 - 2 * t));
-        if (shown === 1) return complete();
-        setProgress(Math.floor(shown * 100));
+        // Reservar os últimos pontos para as imagens. Se uma demorar,
+        // retomar a contagem gradualmente em vez de saltar para 100%.
+        const limite = target === 1 ? 100 : 65 + 30 * target;
+        mostrado = Math.min(ritmo(elapsed), limite, mostrado + (elapsed - anterior) * 0.14);
+        anterior = elapsed;
+        if (mostrado >= 100) return complete();
+        setProgress(Math.floor(mostrado));
       }
       frame = requestAnimationFrame(tick);
     };

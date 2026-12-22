@@ -56,7 +56,7 @@ export function LinhaProduto({
   const conteudo = (
     <>
       <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
-        <span className="font-display text-[1.0625rem] font-semibold tracking-[-0.02em] text-ink sm:text-xl">
+        <span className="font-display text-[1.0625rem] leading-tight text-balance font-semibold tracking-[-0.02em] text-ink sm:text-xl">
           {p.nome}
         </span>
         {consulta && (
@@ -66,8 +66,8 @@ export function LinhaProduto({
         )}
       </span>
 
-      <span className="flex items-center gap-4 sm:gap-6">
-        <span className="text-right text-[0.9375rem] sm:text-lg">
+      <span className="flex min-w-0 items-center justify-between gap-3 sm:gap-6">
+        <span className="min-w-0 text-left text-[0.9375rem] sm:text-lg @2xl:text-right">
           <Preco grupos={grupos} />
         </span>
         <svg
@@ -91,7 +91,7 @@ export function LinhaProduto({
   );
 
   return (
-    <li className="border-b border-line">
+    <li className="@container border-b border-line">
       <button
         type="button"
         onClick={() => setAberto((v) => !v)}
@@ -100,7 +100,7 @@ export function LinhaProduto({
         className="group flex w-full items-center gap-4 py-5 text-left transition-colors duration-300 hover:bg-paper-2/70 sm:gap-8 sm:py-6"
       >
         <ImagemProduto id={p.id} miniatura />
-        <span className="grid min-w-0 flex-1 items-baseline gap-2 sm:grid-cols-[1fr_auto] sm:gap-8">
+        <span className="grid min-w-0 flex-1 grid-cols-1 items-center gap-2 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:gap-6">
           {conteudo}
         </span>
       </button>
@@ -112,7 +112,7 @@ export function LinhaProduto({
         }`}
       >
         <div className="overflow-hidden">
-          <div className="fade-up pb-7 sm:grid sm:grid-cols-[minmax(0,12rem)_1fr] sm:gap-6">
+          <div className="fade-up pb-7 @max-xl:[&>div:first-child]:mx-auto @xl:grid @xl:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] @xl:gap-5">
             <ImagemProduto id={p.id} />
             <div className="min-w-0">
               {semTamanhos ? (
@@ -125,13 +125,13 @@ export function LinhaProduto({
               ) : (
                 <dl
                   className={`grid gap-px border border-line bg-line ${
-                    grupos.length === 3 ? "md:grid-cols-3" : grupos.length > 1 ? "sm:grid-cols-2" : ""
+                    grupos.length === 3 ? "@3xl:grid-cols-3" : grupos.length > 1 ? "@2xl:grid-cols-2" : ""
                   }`}
                 >
                   {grupos.map((f) => (
-                    <div key={f.label} className="bg-paper px-5 py-4">
+                    <div key={f.label} className="flex flex-wrap items-center justify-between gap-2 bg-paper px-4 py-3 @2xl:block @2xl:py-4">
                       <dt className="u-label text-graphite">{f.label}</dt>
-                      <dd className="u-num mt-2 text-2xl font-medium tracking-tight text-zg-ink">
+                      <dd className="u-num whitespace-nowrap text-xl font-medium tracking-tight text-zg-ink @2xl:mt-2 @2xl:text-2xl">
                         {mt(f.price)}
                       </dd>
                     </div>
@@ -167,7 +167,7 @@ function Categoria({
   const invertido = indice % 2 === 1;
 
   return (
-    <section id={id} className="scroll-mt-24 border-t border-line pt-12 first:border-t-0 lg:pt-16">
+    <section id={id} className="scroll-mt-32 lg:scroll-mt-24 border-t border-line pt-12 first:border-t-0 lg:pt-16">
       <div className="grid gap-7 lg:grid-cols-12 lg:items-end lg:gap-10">
         <div className={`reveal lg:col-span-6 ${invertido ? "lg:order-2" : ""}`}>
           <p className="u-label flex flex-wrap items-center gap-x-3 gap-y-1 text-zg-ink">
@@ -189,7 +189,7 @@ function Categoria({
             decoding="async"
             className="aspect-[3/2] h-auto w-full rounded-md bg-paper-2 object-cover"
           />
-          <figcaption className="u-label mt-3 text-graphite">{legenda}</figcaption>
+          <figcaption className="u-label mt-3 text-balance leading-relaxed text-graphite">{legenda}</figcaption>
         </figure>
       </div>
 
@@ -232,7 +232,7 @@ export function Catalogo() {
                 key={c.id}
                 href={`#${c.id}`}
                 role="listitem"
-                className={`u-label shrink-0 rounded-full border px-3.5 py-2 transition-colors ${
+                className={`u-label inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 py-2 transition-colors ${
                   ativa === c.id ? "border-ink bg-ink text-paper" : "border-line text-graphite"
                 }`}
               >
@@ -242,7 +242,7 @@ export function Catalogo() {
           </div>
         </div>
 
-        <div className="mt-8 lg:grid lg:grid-cols-[190px_1fr] lg:gap-12">
+        <div className="mt-8 lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-12">
           {/* Índice lateral */}
           <aside className="hidden lg:block">
             <nav className="sticky top-28" aria-label="Índice de categorias">
