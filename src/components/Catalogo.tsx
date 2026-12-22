@@ -212,27 +212,29 @@ function Categoria({
           <path fill="currentColor" d="M0 68 C240 160 430 -50 780 30 S1190 126 1440 42 V120 H0Z" />
         </svg>
       </div>
-      <div className="grid gap-7 lg:grid-cols-12 lg:items-end lg:gap-10">
-        <div className={`reveal lg:col-span-6 ${invertido ? "lg:order-2" : ""}`}>
+      <div className="grid gap-7 lg:grid-cols-12 lg:items-center lg:gap-10">
+        <div className={`categoria-tema reveal lg:col-span-6 ${invertido ? "lg:order-2" : ""}`}>
           <p className="u-label flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--acento)]">
             <span className="u-num">{num}</span>
             <span className="h-px w-6 bg-current" aria-hidden="true" />
             {lista.length} {lista.length === 1 ? "referência" : "referências"}
           </p>
-          <h3 className="u-display mt-4 text-[clamp(2rem,5.5vw,3.25rem)] text-ink">{nome}</h3>
+          <h3 className="u-display mt-4 text-[clamp(2rem,5.5vw,3.25rem)] text-[var(--acento)]">{nome}</h3>
           <p className="mt-4 max-w-[46ch] text-[0.975rem] leading-relaxed text-graphite">{resumo}</p>
         </div>
 
-        <figure className={`reveal lg:col-span-6 ${invertido ? "lg:order-1" : ""}`}>
-          <img
-            src={img(imagem)}
-            alt={legenda}
-            width={1128}
-            height={752}
-            loading="lazy"
-            decoding="async"
-            className="aspect-[3/2] h-auto w-full rounded-md bg-paper-2 object-cover"
-          />
+        <figure className={`categoria-capa reveal lg:col-span-6 ${invertido ? "lg:order-1" : ""}`}>
+          <div className="overflow-clip rounded-xl">
+            <img
+              src={img(imagem)}
+              alt={legenda}
+              width={1128}
+              height={752}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[3/2] h-auto w-full bg-paper-2 object-cover"
+            />
+          </div>
           <figcaption className="u-label mt-3 text-balance leading-relaxed text-graphite">{legenda}</figcaption>
         </figure>
       </div>

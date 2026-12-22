@@ -83,3 +83,30 @@
     }
   }
 }
+
+/* A capa abre em arco a partir do lado do título. No telemóvel, cada
+   elemento segue a própria entrada, mesmo quando ficam em linhas distintas. */
+.categoria-capa { --origem: 30%; }
+.categoria:nth-child(even) .categoria-capa { --origem: 70%; }
+@keyframes apresentar-tema {
+  from { opacity: 0; transform: translateY(2rem); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes abrir-capa {
+  from { clip-path: ellipse(85% 0% at var(--origem) 0%); transform: scale(1.09); }
+  to { clip-path: ellipse(125% 135% at var(--origem) 0%); transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry-crossing) {
+    .categoria .reveal { transition: none; opacity: 1; transform: none; }
+    .categoria-tema { animation: apresentar-tema ease-out both; }
+    .categoria-capa img { animation: abrir-capa ease-out both; }
+    .categoria-tema, .categoria-capa img {
+      animation-timeline: view();
+      animation-range: entry-crossing 0% entry-crossing min(90%, 45vh);
+    }
+  }
+  @supports not ((animation-timeline: view()) and (animation-range: entry-crossing)) {
+    .categoria-capa.is-in img { animation: abrir-capa 850ms ease-out both; }
+  }
+}
