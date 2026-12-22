@@ -4,7 +4,7 @@ As 10 capas de categoria são imagens ilustrativas geradas para este catálogo. 
 
 As imagens individuais em `src/assets/produtos/<id>.webp` usam a mesma referência na ficha e na pesquisa. O [manifesto](src/data/referencias.json) regista a descrição acessível e a origem de cada imagem. Só os textos alternativos são enviados à página.
 
-- As referências com o caminho da categoria são reenquadramentos dos originais de 1536 × 1024, antes da otimização das capas para 1128 × 752. Outras usam a hero existente. As capas de calções e T-shirts são imagens de produto de 1264 × 848 antes da otimização. O conjunto branco de E.F. usa o emblema da Escola Secundária S. Gabriel da fotografia fornecida `IMG_1793.jpeg`, no peito e na perna do lado esquerdo. Os outros exemplos bordados usam o emblema de `IMG_1787.jpeg`.
+- As referências com o caminho da categoria são reenquadramentos dos originais de 1536 × 1024, antes da otimização das capas para 1128 × 752. Outras usam a hero existente. As capas de calções e T-shirts são imagens de produto de 1264 × 848 antes da otimização. Os calções brancos de Educação Física usam o emblema do Externato Luz do Dia (`fb3d3928-bdf8-4b4a-ada8-29893956940e.jpeg`) na perna esquerda. A T-shirt branca de Educação Física usa o mesmo emblema no peito esquerdo. Os outros exemplos bordados usam o emblema de `IMG_1787.jpeg`.
 - As referências ao acervo original identificam os WebP anteriores em `src/assets/images` no commit `e0ac17b`. A saia macacão é uma ilustração feita com base na saia plissada desse acervo. Confirmar os direitos comerciais dos originais e do emblema antes da publicação.
 - O cachecol é uma adaptação de uma [imagem do Pexels](https://www.pexels.com/photo/6630873/) com novo recorte e cor. A [licença](https://www.pexels.com/license/) permite adaptação e uso comercial sem atribuição obrigatória, sem sugerir patrocínio ou revender a foto inalterada.
 
@@ -12,7 +12,7 @@ Os detalhes, cores e aplicações são exemplos, não especificações comerciai
 
 ## Fotografia de abertura
 
-As versões `uniforme.webp` e `portrait.webp` usam a mesma edição ilustrativa sobre as fotografias da campanha. O polo cinzento da aluna do centro, combinado com calças azul-escuras, usa o emblema laranja do Colégio Emmanuel sem fundo, fornecido em `image-12.png`. O emblema da Secundária da Matola foi aplicado a partir de `image-9.png`. A gravata da Matola é preta. A fivela e a presilha do cinto do aluno à esquerda foram adaptadas da fotografia fornecida `image-13.png`.
+As versões `uniforme.webp` e `portrait.webp` usam a mesma edição ilustrativa sobre as fotografias da campanha. O polo cinzento da aluna do centro, combinado com calças azul-escuras, usa o emblema laranja do Colégio Emmanuel sem fundo, fornecido em `image-12.png`. A aluna à direita representa o ensino primário, com camisa azul-clara e saia azul-escura de frente lisa e duas pregas laterais, conforme a referência `image-15.png`. As meias da aluna à direita são azul-marinho com duas barras finas azul-claras no topo. A fotografia casual usa o mesmo rosto e enquadramento. A fivela e a presilha do cinto do aluno à esquerda foram adaptadas da fotografia fornecida `image-13.png`.
 
 O sapato feminino na fotografia vertical, na capa e na ficha de produto foi ilustrado com base na referência `IMG_1797.jpeg` (tira em T, fivela lateral e perfurações decorativas).
 
