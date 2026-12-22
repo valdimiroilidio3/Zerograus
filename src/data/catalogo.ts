@@ -44,7 +44,7 @@ export const categorias: Categoria[] = [
     num: "03",
     nome: "Calções e bermudas",
     imagem: "images/calcotes.jpg",
-    legenda: "Calções brancos de Educação Física · Escola Secundária S. Gabriel",
+    legenda: "Calções brancos de Educação Física · Externato Luz do Dia",
     resumo: "Calções escolares, calções de Educação Física e bermudas.",
   },
   {
