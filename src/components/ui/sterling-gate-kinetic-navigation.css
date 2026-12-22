@@ -1,0 +1,158 @@
+html:has(.sterling dialog[open]) {
+  overflow: hidden;
+}
+.sterling {
+  --bar-height: 4rem;
+  --panel-width: min(100%, max(42rem, 52vw));
+}
+.sterling .nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--bar-height);
+  max-width: var(--size-container);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+.sterling .nav-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-ink);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.sterling .nav-overlay-wrapper {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  overflow: hidden;
+  background: transparent;
+  color: var(--color-dark);
+}
+.sterling .nav-overlay-wrapper::backdrop {
+  background: transparent;
+}
+.sterling .overlay {
+  position: absolute;
+  inset: 0;
+  background: rgb(4 15 34 / 48%);
+  backdrop-filter: blur(5px);
+}
+.sterling .dialog-controls {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  pointer-events: none;
+  justify-content: flex-end;
+}
+.sterling .dialog-controls button {
+  pointer-events: auto;
+}
+.sterling .menu-content {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--panel-width);
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--bar-height);
+}
+.sterling :is(.menu-bg, .backdrop-layer, .ambient-background-shapes) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sterling .backdrop-layer {
+  background: var(--color-paper);
+}
+.sterling .backdrop-layer.first {
+  background: var(--color-zg-deep);
+}
+.sterling .backdrop-layer.second {
+  background: #ff8739;
+}
+.sterling .bg-shape {
+  position: absolute;
+  width: 85%;
+  bottom: -8%;
+  right: -15%;
+  color: #1459ae;
+  fill: currentColor;
+  opacity: 0;
+  transition: opacity 0.28s;
+}
+.sterling .bg-shape:nth-child(even) {
+  color: #f27a29;
+}
+.sterling .bg-shape.active {
+  opacity: 0.13;
+}
+.sterling .menu-content-wrapper {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-block: auto;
+  padding: 2rem clamp(1.25rem, 4vw, 5rem) max(2rem, env(safe-area-inset-bottom));
+}
+.sterling .menu-list {
+  container-type: inline-size;
+  margin-top: 1.5rem;
+  border-top: 1px solid #10284926;
+}
+.sterling .menu-list-item {
+  overflow: hidden;
+  border-bottom: 1px solid #10284926;
+}
+.sterling .nav-link {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  gap: 0.45em;
+  padding: clamp(0.8rem, 2.6vh, 2rem) 0.2em;
+  font: 600 clamp(1.25rem, 7cqw, 4.5rem)/1.08 var(--font-display);
+  letter-spacing: -0.055em;
+  transition: color 0.3s;
+}
+.sterling .nav-link:focus-visible {
+  outline-offset: -3px;
+}
+.sterling .nav-link .u-num {
+  letter-spacing: normal;
+  opacity: 0.7;
+}
+.sterling .nav-link svg {
+  margin-left: auto;
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+}
+.sterling .nav-link-hover-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-zg-deep);
+  transform: translateY(101%);
+  transition: transform 0.45s var(--cubic-default);
+}
+.sterling .nav-link[data-active="true"] {
+  color: white;
+}
+.sterling .nav-link[data-active="true"] .nav-link-hover-bg {
+  transform: translateY(0);
+}
+@media (width < 40rem) {
+  .sterling {
+    --bar-height: 3.5rem;
+  }
+}
