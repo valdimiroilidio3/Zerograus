@@ -1,5 +1,5 @@
 import {useTexto} from "./Texto";
-import {caminho,prever,privado,useDados} from "../data/publicacao";
+import {caminho,prever,privado} from "../data/publicacao";
 import { useEffect, useLayoutEffect, useState, useRef, type PointerEvent } from "react";
 import { preload } from "react-dom";
 import casual from "../assets/images/casual.webp";
@@ -8,6 +8,7 @@ import portrait from "../assets/images/portrait.webp";
 import casualPortrait from "../assets/images/portrait-casual.webp";
 import { createRipple } from "./liquidRipple";
 import "./Hero.css";
+import { useEmmanuel } from "./useVitrine";
 
 const hover = window.matchMedia("(hover: hover) and (pointer: fine)");
 const vertical = window.matchMedia("(max-aspect-ratio: 1/1)");
@@ -21,8 +22,7 @@ export function Hero() {
   const [isPortrait, setPortrait] = useState(vertical.matches);
   const [rato, setDesktop] = useState(hover.matches);
   const {props,txt,visual}=useTexto();
-  const {escola}=useDados();
-  const emmanuel=caminho==="colegioemanuel" || (prever && escola==="Colégio Emmanuel");
+  const emmanuel = useEmmanuel();
   const selo=emmanuel ? txt("selo").replace(/^Colégio Emmanuel · (\d{4})$/, "Ano letivo · $1") : txt("selo");
   const headline=[txt('linha0'),txt('linha1'),txt('linha2')];
   const efeitos=visual.efeitos??{};

@@ -7,7 +7,7 @@ import { img } from "../data/imagens";
 import { useSecaoAtiva } from "../hooks/useReveal";
 import { useDados } from "../data/publicacao";
 
-function Preco({ grupos }: { grupos: Produto["faixas"] }) {
+export function Preco({ grupos }: { grupos: Produto["faixas"] }) {
   const valores = grupos.map((f) => f.price);
   if (grupos.every((f) => f.label === null)) {
     return (
@@ -90,8 +90,6 @@ export function LinhaProduto({
   const detalhe = `${consulta ? "consulta" : "det"}-${p.id}`;
   const grupos = faixa ? p.faixas.filter((f) => f.label === faixa) : p.faixas;
 
-  const semTamanhos = grupos.every((f) => f.label === null);
-
   if (!consulta && p.categoria === "acessorios") {
     return (
       <li className="flex flex-col rounded-xl border border-line bg-white/60 p-3 sm:p-5">
@@ -165,31 +163,7 @@ export function LinhaProduto({
           <div className="fade-up pb-7 @max-xl:[&>div:first-child]:mx-auto @xl:grid @xl:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] @xl:gap-5">
             <ImagemProduto id={p.id} />
             <div className="min-w-0">
-              {p.categoria === "sapatos" ? (
-                <NumeracaoSapatos grupos={grupos} />
-              ) : semTamanhos ? (
-                <div className="border border-line bg-paper px-5 py-4">
-                  <p className="u-label mb-2 text-graphite">
-                    {p.categoria === "acessorios" ? "Preço unitário" : "Preços em MT"}
-                  </p>
-                  <Preco grupos={grupos} />
-                </div>
-              ) : (
-                <dl
-                  className={`grid gap-px border border-line bg-line ${
-                    grupos.length === 3 ? "@3xl:grid-cols-3" : grupos.length > 1 ? "@2xl:grid-cols-2" : ""
-                  }`}
-                >
-                  {grupos.map((f) => (
-                    <div key={f.label} className="flex flex-wrap items-center justify-between gap-2 bg-paper px-4 py-3 @2xl:block @2xl:py-4">
-                      <dt className="u-label text-graphite">{f.label}</dt>
-                      <dd className="u-num whitespace-nowrap text-xl font-medium tracking-tight text-zg-ink @2xl:mt-2 @2xl:text-2xl">
-                        {mt(f.price)}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+              <TabelaPrecos p={p} grupos={grupos} />
             </div>
           </div>
         </div>
@@ -341,5 +315,34 @@ export function Catalogo() {
         </div>
       </div>
     </section>
+  );
+}
+
+export function TabelaPrecos({ p, grupos }: { p: Produto; grupos: Produto["faixas"] }) {
+  const semTamanhos = grupos.every((f) => f.label === null);
+  return p.categoria === "sapatos" ? (
+    <NumeracaoSapatos grupos={grupos} />
+  ) : semTamanhos ? (
+    <div className="border border-line bg-paper px-5 py-4">
+      <p className="u-label mb-2 text-graphite">
+        {p.categoria === "acessorios" ? "Preço unitário" : "Preços em MT"}
+      </p>
+      <Preco grupos={grupos} />
+    </div>
+  ) : (
+    <dl
+      className={`grid gap-px border border-line bg-line ${
+        grupos.length === 3 ? "@3xl:grid-cols-3" : grupos.length > 1 ? "@2xl:grid-cols-2" : ""
+      }`}
+    >
+      {grupos.map((f) => (
+        <div key={f.label} className="flex flex-wrap items-center justify-between gap-2 bg-paper px-4 py-3 @2xl:block @2xl:py-4">
+          <dt className="u-label text-graphite">{f.label}</dt>
+          <dd className="u-num whitespace-nowrap text-xl font-medium tracking-tight text-zg-ink @2xl:mt-2 @2xl:text-2xl">
+            {mt(f.price)}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

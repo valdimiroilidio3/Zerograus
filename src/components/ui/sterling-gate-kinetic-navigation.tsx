@@ -175,6 +175,9 @@ export function Component({ links = demoLinks, logo, actions }: Props) {
           <a href={links[0]?.href ?? "#"} aria-label="Início" className="flex min-h-11 items-center">
             {logo ?? "Sterling Gate"}
           </a>
+          <nav className="nav-inline hidden" aria-label="Principal">
+            {links.map(({ href, texto }) => <a key={href} href={href}>{texto}</a>)}
+          </nav>
           <div className="flex items-center gap-1 sm:gap-3">
             {actions}
             <button

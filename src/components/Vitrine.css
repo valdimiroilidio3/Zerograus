@@ -1,0 +1,124 @@
+/* Apenas a loja desktop do Colégio Emmanuel. */
+[data-vitrine] {
+  --margem: max(clamp(3vw, 16vw - 8.5rem, 6vw), (100vw - 1440px) / 2);
+  --color-paper: #fff;
+}
+[data-vitrine] .sterling header .nav-row {
+  max-width: none;
+  padding-inline: var(--margem);
+}
+[data-vitrine] .nav-inline {
+  display: flex;
+  gap: 2.2vw;
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  font-size: .9rem;
+  font-weight: 550;
+}
+[data-vitrine] .nav-inline a { padding-block: .75rem; }
+[data-vitrine] .nav-inline a:hover { color: var(--color-zg-ink); }
+[data-vitrine] .nav-row:has(.pesquisa-nav[data-aberta=true]) .nav-inline,
+[data-vitrine] .pesquisa-nav + button { display: none; }
+
+/* A grelha sobe sobre a fotografia sem reservar um ecrã extra para a troca. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-vitrine] #topo[data-fixo=false] {
+    --percurso: min(9vw, 16svh);
+    margin-bottom: calc(-1 * var(--percurso));
+  }
+}
+[data-vitrine] .campaign {
+  min-height: clamp(420px, min(39vw, 58svh), 700px);
+  align-items: center;
+}
+[data-vitrine] .campaign-copy { padding: 1.75rem 0 1.75rem var(--margem); }
+[data-vitrine] .campaign-copy h1 {
+  font-size: clamp(3.25rem, 5.3vw, 6.2rem);
+  margin-block: .28em;
+}
+[data-vitrine] .campaign-copy h1 > span:not(:first-child) { display: inline; }
+[data-vitrine] .campaign-copy h1 > span:last-child::before { content: " "; letter-spacing: 0; }
+[data-vitrine] .campaign-summary {
+  font-size: clamp(1rem, 1.32vw, 1.3rem);
+  margin-bottom: 1.5em;
+}
+[data-vitrine] .campaign-photo::after {
+  background-image: linear-gradient(90deg, #041324b8, #04132475 36%, transparent 60%);
+}
+[data-vitrine] .campaign-school {
+  padding-top: 4cqh;
+  height: 31%;
+  background: linear-gradient(#071427cc, #07142780 50%, transparent);
+}
+[data-vitrine] .campaign-school strong { font-size: min(3.35vw, 4rem); }
+[data-vitrine] .campaign-school .u-label { font-size: clamp(.625rem, .8vw, .875rem); }
+
+#catalogo.vitrine {
+  position: relative;
+  background: white;
+  padding: clamp(1.75rem, 2.3vw, 3.5rem) var(--margem) 6rem;
+}
+#catalogo.vitrine::before { content: none; }
+.vitrine h2 { font-size: clamp(2rem, 2.8vw, 3rem); }
+.vitrine-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(.25rem, 1vw - .4rem, .5rem);
+  font-size: clamp(.75rem, 1vw, .8125rem);
+  font-weight: 500;
+}
+.vitrine-filtros a {
+  border-radius: 2rem;
+  padding: .58rem clamp(.375rem, 2.5vw - 1.25rem, 1.15rem);
+  background: #f4f5f7;
+  scroll-margin-top: clamp(10rem, 6rem + 5.1vw, 12rem);
+  transition: background .2s, color .2s;
+}
+.vitrine-filtros a:not([aria-current]):hover { background: #ffe4cc; }
+.vitrine-filtros [aria-current] { color: white; background: #091529; }
+.vitrine select { field-sizing: content; }
+.vitrine-modelo {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  gap: .4rem;
+  cursor: pointer;
+}
+.vitrine-modelo .u-num {
+  font-family: var(--font-sans);
+  font-size: .9375rem;
+  color: #475368;
+}
+.vitrine-foto {
+  position: relative;
+  border-radius: .8rem;
+  overflow: hidden;
+  margin-bottom: .55rem;
+  background: #f5f5f5;
+}
+.vitrine-foto > div, .ficha > div > div:first-of-type { max-width: none; margin: 0; }
+.vitrine-foto > span {
+  position: absolute;
+  bottom: .9rem;
+  right: .9rem;
+  background: white;
+  border-radius: 50%;
+  padding: .6rem;
+  box-shadow: 0 2px 12px #0002;
+}
+.vitrine-modelo:is(:hover,:focus-visible) .vitrine-foto > span { background: #ff913f; }
+@media (prefers-reduced-motion: no-preference) {
+  .vitrine-foto img { transition: transform .45s; }
+  .vitrine-modelo:hover img { transform: scale(1.045); }
+}
+html:has(.ficha[open]) { overflow: hidden; }
+.ficha {
+  margin: auto;
+  width: min(92vw, 62rem);
+  max-height: 90dvh;
+  border-radius: 1.25rem;
+  color: var(--color-ink);
+}
+.ficha::backdrop { background: #07142799; backdrop-filter: blur(5px); }
+.ficha button { cursor: pointer; }
