@@ -91,3 +91,43 @@ test("Só administradores gerem páginas. A leitura pública exige o caminho exa
   await salvar(2, false);
   assert.equal(await ler(), null);
 });
+
+test("Listas de sapatos sem equivalência individual ficam restritas à escola", () => {
+  const e = copiarPagina(original, "Escola");
+  const sapatos = e.artigos.filter((a) => a.id.startsWith("sapatos"));
+  for (const a of sapatos) {
+    a.faixas[2] = {
+      label: "5, 6, 7, 8, 9, 10",
+      europeus: "38, 39, 40, 42, 43",
+      price: 1580,
+    };
+  }
+  assert.equal(validar(e), null);
+  assert.ok(validar({ ...e, escola: undefined }));
+  const publica = { ...e, artigos: sapatos };
+  assert.equal(validar(publica, true), null);
+  for (const a of sapatos) a.faixas[2].europeus = "38, 38";
+  assert.ok(validar(publica, true));
+  assert.equal(
+    original.artigos.find((a) => a.id === "sapatos").faixas[2].pares[3][1],
+    41,
+  );
+});
+
+test("Campanha local: ficheiros WebP existentes, sem caminhos externos ou relativos ao diretório pai", () => {
+  const e = copiarPagina(original, "Escola");
+  for (const nome of ["desktop", "vertical", "casual"]) {
+    const foto = `/emmanuel/${nome}.webp`;
+    assert.equal(
+      readFileSync(`public${foto}`).toString("ascii", 8, 12),
+      "WEBP",
+    );
+    e.visual.imagens = { desktop: foto };
+    assert.equal(validar(e), null);
+  }
+  e.visual.imagens = { desktop: "/emmanuel/../outra.webp" };
+  assert.ok(validar(e));
+  e.visual.imagens = {};
+  e.artigos[0].foto = "https://example.org/foto.webp";
+  assert.ok(validar(e));
+});

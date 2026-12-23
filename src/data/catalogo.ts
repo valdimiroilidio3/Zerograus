@@ -3,6 +3,8 @@ export type Faixa = {
   /** Sem tamanho aplicável ou correspondência ainda por validar. */
   label: string | null;
   price: number;
+  /** Lista europeia independente quando a cotação não estabelece pares. */
+  europeus?: string;
   pares?: readonly (readonly [original: number, europeia: number])[];
 };
 

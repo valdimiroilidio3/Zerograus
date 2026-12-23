@@ -95,6 +95,10 @@ for (const c of categorias) {
 const defaults = new Map(campos.map(([, id, , texto]) => [id, texto]));
 export const conteudo = (visual: Visual, id: string) =>
   visual.textos?.[id]?.texto?.trim() || defaults.get(id) || "";
+// Fotografias da campanha alojadas no próprio site, sem URLs externas.
+export function fotoLocal(src: string) {
+  return /^\/emmanuel\/[a-z-]+\.webp$/.test(src);
+}
 export function validarVisual(v: Visual, extras: string[] = []) {
   const intervalo = (n: number | undefined, min: number, max: number) =>
     n === undefined || (Number.isFinite(n) && n >= min && n <= max);
@@ -130,6 +134,7 @@ export function validarVisual(v: Visual, extras: string[] = []) {
     Object.values(v.imagens ?? {}).some(
       (src) =>
         src !== undefined &&
+        !fotoLocal(src) &&
         !/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(src),
     ) ||
     JSON.stringify(v).length > 3100000

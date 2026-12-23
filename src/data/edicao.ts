@@ -1,4 +1,4 @@
-import { conteudo, validarVisual, type Visual } from "./visual.ts";
+import { conteudo, fotoLocal, validarVisual, type Visual } from "./visual.ts";
 import { categorias, produtos, contactos, type Faixa } from "./catalogo.ts";
 
 const paleta: Record<string, string[]> = {
@@ -95,6 +95,7 @@ function unicos(lista: string[]) {
 function fotoValida(foto?: string) {
   return (
     foto === undefined ||
+    (typeof foto === "string" && fotoLocal(foto)) ||
     (typeof foto === "string" &&
       /^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+=*$/.test(foto))
   );
@@ -167,7 +168,19 @@ export function validar(e: Edicao, escolarPublico = false): string | null {
     if (p.categoria === "sapatos") {
       let anterior = 0;
       for (const g of f) {
+        if (e.escola && g.europeus !== undefined) {
+          const lista = /^[1-9]\d?(?:,\s*[1-9]\d?){0,5}$/;
+          if (g.pares || !lista.test(g.label ?? "") || !lista.test(g.europeus))
+            return "Confirma as duas listas de tamanhos dos sapatos.";
+          for (const eu of g.europeus.split(",").map(Number)) {
+            if (eu <= anterior)
+              return "Confirma a ordem crescente dos tamanhos europeus.";
+            anterior = eu;
+          }
+          continue;
+        }
         if (
+          g.europeus !== undefined ||
           !g.pares?.length ||
           g.pares.length > 6 ||
           g.label !== g.pares.map(([n]) => n).join(", ")

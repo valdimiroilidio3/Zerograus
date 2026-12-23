@@ -1,5 +1,5 @@
 import {useTexto} from "./Texto";
-import {prever} from "../data/publicacao";
+import {caminho,prever} from "../data/publicacao";
 import { useEffect, useLayoutEffect, useState, useRef, type PointerEvent } from "react";
 import { preload } from "react-dom";
 import casual from "../assets/images/casual.webp";
@@ -11,11 +11,11 @@ import "./Hero.css";
 
 const hover = window.matchMedia("(hover: hover) and (pointer: fine)");
 const vertical = window.matchMedia("(max-aspect-ratio: 1/1)");
-preload(vertical.matches ? portrait : uniforme, {
+if (!caminho) preload(vertical.matches ? portrait : uniforme, {
   as: "image",
   fetchPriority: "high",
 });
-if (hover.matches)
+if (!caminho && hover.matches)
   preload(vertical.matches ? casualPortrait : casual, {
     as: "image",
     fetchPriority: "high",
@@ -36,6 +36,8 @@ export function Hero() {
   const troca=desktop && efeitos.troca!==false;
   const lente=desktop && efeitos.lente!==false;
   const casualSrc=alternativa??(isPortrait?casualPortrait:casual);
+  if (principal) preload(principal, { as: "image", fetchPriority: "high" });
+  if (alternativa && (troca || lente)) preload(alternativa, { as: "image", fetchPriority: "high" });
   const campaign = useRef<HTMLDivElement>(null);
   const wardrobe = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
@@ -183,7 +185,7 @@ export function Hero() {
           <div className="campaign-photo" style={{filter:visual.brilho?`brightness(${visual.brilho}%)`:undefined,scale:visual.zoom?String(visual.zoom/100):undefined,'--sombra':(visual.sombra??0)/100,'--foco':visual.posicao!=null?`${visual.posicao}%`:undefined} as React.CSSProperties}>
             <img
               src={principal??(isPortrait ? portrait : uniforme)}
-              alt={principal?"Campanha Zero Graus":"Da esquerda para a direita: aluno da Ana Mogas com cinto preto, aluna do Colégio Emmanuel com polo cinzento-claro de manga curta, emblema laranja sem fundo e calças azul-escuras, e aluna do ensino primário com camisa azul-clara e saia azul-escura com duas pregas laterais."}
+              alt={principal?.startsWith("/emmanuel/") ? "Três alunos do Colégio Emmanuel com polos cinzentos e emblemas laranja. À esquerda e ao centro, calças azul-escuras; à direita, saia cinzenta escura." : principal?"Campanha Zero Graus":"Da esquerda para a direita: aluno da Ana Mogas com cinto preto, aluna do Colégio Emmanuel com polo cinzento-claro de manga curta, emblema laranja sem fundo e calças azul-escuras, e aluna do ensino primário com camisa azul-clara e saia azul-escura com duas pregas laterais."}
               fetchPriority="high"
               className="uniform"
             />

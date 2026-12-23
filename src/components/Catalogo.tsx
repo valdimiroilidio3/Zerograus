@@ -31,13 +31,24 @@ function Preco({ grupos }: { grupos: Produto["faixas"] }) {
 function NumeracaoSapatos({ grupos }: { grupos: Produto["faixas"] }) {
   return (
     <div className="grid gap-3">
-      {grupos.map(({ label, price, pares }) => (
+      {grupos.map(({ label, price, pares, europeus }) => (
         <div key={label} className="overflow-hidden rounded-xl border border-line bg-paper">
           <table className="w-full table-fixed text-center text-sm @2xl:text-base">
             <caption className="u-num border-b border-line bg-paper-2 px-3 py-2 text-right text-lg font-medium text-zg-ink">
               {mt(price)}
             </caption>
-            <tbody className="divide-y divide-line">
+            {europeus ? (
+              <tbody className="divide-y divide-line">
+                <tr>
+                  <th scope="row" className="w-20 px-2 py-3 text-left text-xs font-medium">Original</th>
+                  <td className="u-num px-2 py-3 text-left">{label}</td>
+                </tr>
+                <tr className="bg-zg-deep/5 text-zg-deep">
+                  <th scope="row" className="px-2 py-3 text-left text-xs font-medium">Europeia</th>
+                  <td className="u-num px-2 py-3 text-left font-semibold">{europeus}</td>
+                </tr>
+              </tbody>
+            ) : <tbody className="divide-y divide-line">
               <tr>
                 <th scope="row" className="w-20 px-2 py-2 text-left text-xs font-medium @xl:w-28 @xl:px-4 @xl:text-sm">
                   Original
@@ -56,7 +67,7 @@ function NumeracaoSapatos({ grupos }: { grupos: Produto["faixas"] }) {
                   <td key={eu} className="u-num border-l border-line py-2 font-semibold">{eu}</td>
                 ))}
               </tr>
-            </tbody>
+            </tbody>}
           </table>
         </div>
       ))}

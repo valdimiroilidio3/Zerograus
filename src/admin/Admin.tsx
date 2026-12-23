@@ -706,7 +706,7 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
                             <div className="flex items-end gap-2">
                               {id !== "acessorios" && !g.pares && (
                                 <label className="min-w-0 flex-1">
-                                  Tamanhos
+                                  {g.europeus !== undefined ? "Original" : "Tamanhos"}
                                   <input
                                     value={g.label ?? ""}
                                     placeholder="Sem tamanho"
@@ -745,6 +745,15 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
                                 </button>
                               )}
                             </div>
+                            {g.europeus !== undefined && (
+                              <label>
+                                Europeia · lista sem correspondência individual
+                                <input
+                                  value={g.europeus}
+                                  onChange={(ev) => mudarGrupo({ europeus: ev.target.value })}
+                                />
+                              </label>
+                            )}
                             {g.pares && (
                               <div className="flex flex-wrap gap-2">
                                 {g.pares.map((par, k) => (
