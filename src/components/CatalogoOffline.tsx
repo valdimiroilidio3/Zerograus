@@ -11,7 +11,7 @@ const formato = new Intl.DateTimeFormat("pt-MZ", {
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-export function CatalogoOffline() {
+export function CatalogoOffline({ pronto }: { pronto: boolean }) {
   const { atualizado } = useDados();
   const data = formato.format(new Date(atualizado));
   const [online, setOnline] = useState(navigator.onLine);
@@ -24,7 +24,6 @@ export function CatalogoOffline() {
 
   useEffect(() => {
     if(prever) return;
-    let ativo = true;
     const rede = () => setOnline(navigator.onLine);
     const oferecer = (evento: Event) => {
       evento.preventDefault();
@@ -37,22 +36,26 @@ export function CatalogoOffline() {
     window.addEventListener("beforeinstallprompt", oferecer);
     window.addEventListener("appinstalled", concluir);
 
-    // Em desenvolvimento os módulos não estão incorporados no HTML.
-    if (import.meta.env.PROD && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js")
-        .then(() => navigator.serviceWorker.ready)
-        .then(() => caches.match("/"))
-        .then(copia => { if (ativo) setGuardado(Boolean(copia)); })
-        .catch(() => { if (ativo) setGuardado(false); });
-    }
     return () => {
-      ativo = false;
       window.removeEventListener("online", rede);
       window.removeEventListener("offline", rede);
       window.removeEventListener("beforeinstallprompt", oferecer);
       window.removeEventListener("appinstalled", concluir);
     };
   }, []);
+
+  // Ouvir o pedido de instalação desde o início, mas só preparar a cópia
+  // offline depois da entrada, para não competir pela rede com a Hero.
+  useEffect(() => {
+    if (!pronto || prever || !import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+    let ativo = true;
+    navigator.serviceWorker.register("/sw.js")
+      .then(() => navigator.serviceWorker.ready)
+      .then(() => caches.match("/"))
+      .then(copia => { if (ativo) setGuardado(Boolean(copia)); })
+      .catch(() => { if (ativo) setGuardado(false); });
+    return () => { ativo = false; };
+  }, [pronto]);
 
   function instalar() {
     if (!pedido) return setAjuda(!ajuda);

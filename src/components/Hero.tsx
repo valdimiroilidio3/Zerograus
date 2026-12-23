@@ -1,5 +1,5 @@
 import {useTexto} from "./Texto";
-import {caminho,prever} from "../data/publicacao";
+import {caminho,prever,privado} from "../data/publicacao";
 import { useEffect, useLayoutEffect, useState, useRef, type PointerEvent } from "react";
 import { preload } from "react-dom";
 import casual from "../assets/images/casual.webp";
@@ -11,17 +11,11 @@ import "./Hero.css";
 
 const hover = window.matchMedia("(hover: hover) and (pointer: fine)");
 const vertical = window.matchMedia("(max-aspect-ratio: 1/1)");
-if (!caminho) preload(vertical.matches ? portrait : uniforme, {
-  as: "image",
-  fetchPriority: "high",
-});
-if (!caminho && hover.matches)
-  preload(vertical.matches ? casualPortrait : casual, {
-    as: "image",
-    fetchPriority: "high",
-  });
-
-
+if (caminho === null && !prever && !privado) {
+  const priority = { as: "image", fetchPriority: "high" } as const;
+  preload(vertical.matches ? portrait : uniforme, priority);
+  if (hover.matches) preload(vertical.matches ? casualPortrait : casual, priority);
+}
 
 export function Hero() {
   const [isPortrait, setPortrait] = useState(vertical.matches);

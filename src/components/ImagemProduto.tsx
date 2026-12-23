@@ -43,6 +43,7 @@ export function ImagemProduto({
         width={64}
         height={64}
         loading="lazy"
+        fetchPriority="low"
         decoding="async"
         className="size-14 shrink-0 rounded bg-paper-2 object-cover sm:size-16"
       />
@@ -55,6 +56,7 @@ export function ImagemProduto({
         src={src}
         alt={alt}
         loading="lazy"
+        fetchPriority="low"
         decoding="async"
         width={208}
         height={208}

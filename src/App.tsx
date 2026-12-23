@@ -40,7 +40,7 @@ export default function App() {
           <Catalogo />
         </main>
 
-        <Rodape />
+        <Rodape pronto={!intro} />
       </div>
     </div>
   );

@@ -147,7 +147,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
 .intro-enter {
-  animation: introFade .24s cubic-bezier(.2, .7, .2, 1) both;
+  animation: introFade .14s cubic-bezier(.2, .7, .2, 1) both;
 }
 @keyframes introFade {
   from { opacity: 0; transform: translateY(6px); }
@@ -158,7 +158,7 @@ body {
   background: linear-gradient(90deg, #2e398e, #0056ac 82%, #f78a36);
 }
 .intro-out {
-  animation: introOut .5s ease-in both;
+  animation: introOut .18s ease-in both;
 }
 @keyframes introOut {
   to { opacity: 0; transform: scale(1.035); }

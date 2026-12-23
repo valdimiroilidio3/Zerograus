@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Copy, Plus, Globe, GraduationCap } from "lucide-react";
-import { db, ler } from "../data/publicacao";
+import { db } from "./db";
+import { ler } from "../data/publicacao";
 import { validar, type Edicao } from "../data/edicao";
 import {
   copiarPagina,

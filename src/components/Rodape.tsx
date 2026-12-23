@@ -42,7 +42,7 @@ function Morada({ morada }: { morada: string }) {
             title={nome}
             className={acaoContacto}
           >
-            <img src={icone} width="32" height="32" alt="" />
+            <img loading="lazy" src={icone} width="32" height="32" alt="" />
           </a>
         ))}
       </div>
@@ -63,21 +63,21 @@ function Telefone({ numero }: { numero: string }) {
           aria-label={`WhatsApp: conversar com ${numero}`}
           className={acaoContacto}
         >
-          <img src={whatsapp} width="32" height="32" alt="" />
+          <img loading="lazy" src={whatsapp} width="32" height="32" alt="" />
         </a>
         <a
           href={`tel:+${internacional}`}
           aria-label={`Ligar para ${numero}`}
           className={acaoContacto}
         >
-          <img src={telefone} width="32" height="32" alt="" />
+          <img loading="lazy" src={telefone} width="32" height="32" alt="" />
         </a>
       </div>
     </li>
   );
 }
 
-export function Rodape() {
+export function Rodape({ pronto }: { pronto: boolean }) {
   const { contactos, produtos, escola, ids } = useDados();
   const {props,txt,visual}=useTexto();
   const [todos,expandir]=useState(false);
@@ -128,7 +128,7 @@ export function Rodape() {
           />
         </div>
 
-        {!escola && <CatalogoOffline />}
+        {!escola && <CatalogoOffline pronto={pronto} />}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-white/20 py-5">
           <nav aria-label="Rodapé" className="flex flex-wrap gap-x-5 sm:gap-x-7">
             {[

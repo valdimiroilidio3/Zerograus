@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { PostgrestClient } from "@supabase/postgrest-js";
 import { slugValido, visiveis } from "./paginas";
 import { original, validar, type Edicao } from "./edicao";
 import { categorias } from "./catalogo";
@@ -16,17 +16,10 @@ const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const prever = window.parent !== window && location.search === "?prever";
 export const privado = /^\/admin\/?$/.test(location.pathname);
-// O catálogo público nunca lê a sessão da equipa. Nenhuma chave de serviço no browser.
-export const db =
-  url && key
-    ? createClient(url, key, {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: privado,
-          detectSessionInUrl: false,
-        },
-      })
-    : null;
+// Só leitura anónima. O cliente de autenticação fica no módulo do painel.
+const db = url && key
+  ? new PostgrestClient(`${url.replace(/\/$/, "")}/rest/v1`, { headers: { apikey: key } })
+  : null;
 export const caminho =
   privado || ["/", "/index.html"].includes(location.pathname)
     ? null

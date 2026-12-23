@@ -58,3 +58,38 @@ test('A cópia offline é atualizada com HTML válido e sobrevive a falhas de re
   network = null;
   assert.equal(await abrir(), 'atualizado');
 });
+
+test('O HTML de outra versão nunca substitui a cópia offline nem há fallback para escolas', async () => {
+  const listeners = {};
+  const origin = 'https://catalogo.example';
+  const entry = '/assets/index-abc.js';
+  const original = `<script src="${entry}"></script>`;
+  const files = new Map();
+  const worker = readFileSync('public/sw.js', 'utf8')
+    .replace('/* bundle */', JSON.stringify(entry))
+    .replace('/* entry */ null', JSON.stringify(entry));
+  const cache = {
+    addAll(urls) { for (const url of urls) files.set(url, url === '/' ? original : 'asset'); },
+    match: url => new Response(files.get(url)),
+    put: async (url, response) => files.set(url, await response.text()),
+  };
+  runInNewContext(worker, {
+    self: { location: { origin }, skipWaiting() {}, addEventListener: (type, fn) => { listeners[type] = fn; } },
+    caches: { open: async () => cache, match: cache.match },
+    fetch: async () => new Response('<script src="/assets/index-new.js"></script>', { headers: { 'Content-Type': 'text/html' } }),
+    URL, Response,
+  });
+  let pending;
+  const waitUntil = task => { pending = task; };
+  listeners.install({ waitUntil });
+  await pending;
+  assert.ok(files.has(entry));
+  const request = (path, respondWith) => listeners.fetch({
+    request: { url: origin + path, mode: 'navigate', method: 'GET' }, waitUntil, respondWith,
+  });
+  request('/colegioemanuel', () => assert.fail('Escola intercetada'));
+  request('/admin', () => assert.fail('Admin intercetado'));
+  request('/', () => {});
+  await pending;
+  assert.equal(files.get('/'), original);
+});

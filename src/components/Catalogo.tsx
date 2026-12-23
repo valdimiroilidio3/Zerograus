@@ -247,6 +247,7 @@ const Categoria = memo(function Categoria({
               width={1128}
               height={752}
               loading="lazy"
+              fetchPriority="low"
               decoding="async"
               className="aspect-[3/2] h-auto w-full bg-paper-2 object-cover"
             />

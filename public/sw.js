@@ -1,11 +1,18 @@
-// Vite inclui imagens, fontes, CSS e JS no próprio HTML. Cada página é uma versão completa.
-const cacheName = 'zero-graus-v1';
-const assets = ['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/favicon.ico'];
+// O Vite preenche a versão e a lista de recursos no build.
+const cacheName = 'zero-graus-__BUILD__';
+const entry = /* entry */ null;
+const assets = [/* bundle */];
+assets.push('/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/favicon.ico');
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
     await cache.addAll(['/', ...assets]);
+    if (entry && !(await (await cache.match('/')).text()).includes(entry)) {
+      // O alojamento mudou de versão durante a instalação. Manter o worker anterior.
+      await caches.delete(cacheName);
+      throw new Error('Versão do catálogo incompatível');
+    }
     await self.skipWaiting();
   })());
 });
@@ -34,6 +41,8 @@ self.addEventListener('fetch', event => {
   event.waitUntil(network.then(async response => {
     if (response.status === 200 && !response.redirected && response.headers.get('Content-Type')?.includes('text/html')) {
       const copy = response.clone();
+      // Não substituir o HTML offline se a nova versão ainda estiver a instalar.
+      if (entry && !(await copy.clone().text()).includes(entry)) return;
       const cache = await caches.open(cacheName);
       await cache.put('/', copy);
     }

@@ -18,7 +18,8 @@ import { originalProduto } from "../components/ImagemProduto";
 import { img } from "../data/imagens";
 import { categorias, type Faixa } from "../data/catalogo";
 import { conteudo } from "../data/visual";
-import { db, ler } from "../data/publicacao";
+import { db } from "./db";
+import { ler } from "../data/publicacao";
 import {
   novoArtigo,
   personalizado,

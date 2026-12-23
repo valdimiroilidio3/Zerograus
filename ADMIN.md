@@ -46,3 +46,7 @@ Aplicar `supabase/migrations/202612210004_paginas.sql` depois das anteriores. Em
 - Abrir **Páginas → Catálogo principal → Editar** para voltar a editar o catálogo geral. Guardar primeiro as alterações locais.
 
 Os links são partilháveis e não constituem autenticação. Não há índice público das escolas nem ligações internas para o catálogo geral. A instrução `noindex` pede a exclusão dos motores de pesquisa; não impede adivinhar endereços, escrever `/` ou usar o histórico do navegador. As escolas requerem rede e não usam o modo offline do catálogo principal.
+
+## Carregamento e cópia offline
+
+Publicar **toda a pasta `dist/`** gerada por `npm run build`, não apenas `index.html`. O Vite gera ficheiros com hash em `assets/` e prepara `sw.js` com os recursos do catálogo geral da mesma versão. As imagens fora da área inicial carregam a pedido. Após a entrada, o catálogo geral prepara a cópia offline em segundo plano; aguardar a indicação no rodapé antes de desligar a rede. Não aplicar cache imutável ao HTML, ao worker ou às fotos sem hash das escolas.
