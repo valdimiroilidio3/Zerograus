@@ -209,7 +209,7 @@ export function Hero() {
             {emmanuel && (
               <p className="campaign-school">
                 <span className="u-label">Catálogo exclusivo para</span>{" "}
-                <strong><span className="text-orange-400">Colégio</span> Emmanuel</strong>
+                <strong className="text-orange-400">Colégio Emmanuel</strong>
               </p>
             )}
           </div>
