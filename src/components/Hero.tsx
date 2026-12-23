@@ -1,5 +1,5 @@
 import {useTexto} from "./Texto";
-import {caminho,prever,privado} from "../data/publicacao";
+import {caminho,prever,privado,useDados} from "../data/publicacao";
 import { useEffect, useLayoutEffect, useState, useRef, type PointerEvent } from "react";
 import { preload } from "react-dom";
 import casual from "../assets/images/casual.webp";
@@ -21,6 +21,9 @@ export function Hero() {
   const [isPortrait, setPortrait] = useState(vertical.matches);
   const [rato, setDesktop] = useState(hover.matches);
   const {props,txt,visual}=useTexto();
+  const {escola}=useDados();
+  const emmanuel=caminho==="colegioemanuel" || (prever && escola==="Colégio Emmanuel");
+  const selo=emmanuel ? txt("selo").replace(/^Colégio Emmanuel · (\d{4})$/, "Ano letivo · $1") : txt("selo");
   const headline=[txt('linha0'),txt('linha1'),txt('linha2')];
   const efeitos=visual.efeitos??{};
   const fotos=visual.imagens??{};
@@ -170,7 +173,7 @@ export function Hero() {
     <section id="topo" data-fixo={!troca} data-sem-movimento={efeitos.movimento===false} data-sem-letras={efeitos.letras===false} aria-labelledby="hero-title" className="pt-14 sm:pt-16">
       <div
         ref={campaign}
-        className="campaign"
+        className="campaign" data-emmanuel={emmanuel || undefined}
         onPointerMove={lente ? reveal : undefined}
         onPointerLeave={leave}
         onPointerCancel={leave}
@@ -203,13 +206,19 @@ export function Hero() {
                 <canvas ref={canvas} aria-hidden="true" /></>}
               </>
             )}
+            {emmanuel && (
+              <p className="campaign-school">
+                <span className="u-label">Catálogo exclusivo do</span>{" "}
+                <strong>Colégio Emmanuel</strong>
+              </p>
+            )}
           </div>
         </div>
 
         <div className="campaign-copy">
           <p className="u-label flex items-center gap-3">
             <span className="h-0.5 w-9 bg-orange-400" />
-            <span {...props("selo")}>{txt("selo")}</span>
+            <span {...props("selo")}>{selo}</span>
           </p>
           <h1
             id="hero-title"
