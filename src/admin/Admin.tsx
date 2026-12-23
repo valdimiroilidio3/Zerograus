@@ -17,6 +17,7 @@ import { Logo } from "../components/Logo";
 import { originalProduto } from "../components/ImagemProduto";
 import { img } from "../data/imagens";
 import { categorias, type Faixa } from "../data/catalogo";
+import { conteudo } from "../data/visual";
 import { db, ler } from "../data/publicacao";
 import {
   novoArtigo,
@@ -559,7 +560,7 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
                 <select value={id} onChange={(ev) => escolher(ev.target.value)}>
                   {e.seccoes.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {categorias.find((x) => x.id === c.id)!.nome}
+                      {conteudo(e.visual ?? {}, "nome-" + c.id)}
                     </option>
                   ))}
                 </select>
@@ -833,6 +834,7 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
           </>
         ) : aba === "Secções" ? (
           e.seccoes.map((c, i) => {
+            const titulo = conteudo(e.visual ?? {}, "nome-" + c.id);
             const ref = categorias.find((x) => x.id === c.id)!;
             const ajustar = (patch: Partial<typeof c>) =>
               mudar({
@@ -847,10 +849,10 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
                   style={{ background: c.tom, color: c.acento }}
                 >
                   <h2>
-                    {String(i + 1).padStart(2, "0")} · {ref.nome}
+                    {String(i + 1).padStart(2, "0")} · {titulo}
                   </h2>
                   <Ordem
-                    nome={ref.nome}
+                    nome={titulo}
                     antes={i > 0}
                     depois={i < e.seccoes.length - 1}
                     mover={(d) =>

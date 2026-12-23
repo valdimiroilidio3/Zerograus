@@ -23,3 +23,5 @@ Apple Maps, Google Maps, WhatsApp e telefone usam as imagens fornecidas `image-4
 ## Campanha do Colégio Emmanuel
 
 `public/emmanuel/` contém as imagens WebP próprias da página da escola. Hero gerada e editada a partir da campanha original, da referência de vestuário fornecida e do emblema laranja fornecido. No desktop, as fotografias casual e de uniforme partilham o enquadramento e os rostos. A versão vertical mostra apenas o uniforme. Capas e detalhes adaptados do acervo original e da nova campanha; pulôver ilustrativo gerado com base na referência de vestuário. A fotografia de referência dos alunos e o PDF não são distribuídos no site.
+
+As fotografias das calças azul-escuras e do modelo Khaki do Colégio Emmanuel são adaptações geradas a partir das imagens de calças do catálogo geral.

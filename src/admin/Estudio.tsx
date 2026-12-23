@@ -2,6 +2,7 @@ import { useMemo, useEffect, useRef, useState } from "react";
 import { Monitor, Smartphone, RotateCcw, Upload } from "lucide-react";
 import {
   campos as padroes,
+  conteudo,
   efeitos,
   fontes,
   type Visual,
@@ -257,7 +258,7 @@ export function Estudio({
                   { id: "contactos", nome: "Rodapé" },
                 ].map((g) => (
                   <option key={g.id} value={g.id}>
-                    {g.nome}
+                    {conteudo(v, "nome-" + g.id) || g.nome}
                   </option>
                 ))}
               </select>
@@ -272,13 +273,13 @@ export function Estudio({
                   .filter((c) => c[0] === grupo)
                   .map(([, id, n]) => (
                     <option key={id} value={id}>
-                      {n}
+                      {id.startsWith("art-") ? conteudo(v, id) || n : n}
                     </option>
                   ))}
               </select>
             </label>
             <label>
-              {nome}
+              {campo.startsWith("art-") ? conteudo(v, campo) || nome : nome}
               <textarea
                 rows={3}
                 maxLength={novo ? 90 : 240}
