@@ -179,7 +179,7 @@ export function Hero() {
           <div className="campaign-photo" style={{filter:visual.brilho?`brightness(${visual.brilho}%)`:undefined,scale:visual.zoom?String(visual.zoom/100):undefined,'--sombra':(visual.sombra??0)/100,'--foco':visual.posicao!=null?`${visual.posicao}%`:undefined} as React.CSSProperties}>
             <img
               src={principal??(isPortrait ? portrait : uniforme)}
-              alt={principal?.startsWith("/emmanuel/") ? "Três alunos do Colégio Emmanuel com polos cinzentos e emblemas laranja. À esquerda e ao centro, calças azul-escuras; à direita, saia cinzenta escura." : principal?"Campanha Zero Graus":"Da esquerda para a direita: aluno da Ana Mogas com cinto preto, aluna do Colégio Emmanuel com polo cinzento-claro de manga curta, emblema laranja sem fundo e calças azul-escuras, e aluna do ensino primário com camisa azul-clara e saia azul-escura com duas pregas laterais."}
+              alt={principal?.startsWith("/emmanuel/") ? "Três alunos do Colégio Emmanuel com polos cinzentos e emblemas laranja. À esquerda, o rapaz usa calças azul-escuras. As meninas usam saias com duas pregas laterais: cinzento-escuro ao centro e amarelo-alaranjado à direita." : principal?"Campanha Zero Graus":"Da esquerda para a direita: aluno da Ana Mogas com cinto preto, aluna do Colégio Emmanuel com polo cinzento-claro de manga curta, emblema laranja sem fundo e calças azul-escuras, e aluna do ensino primário com camisa azul-clara e saia azul-escura com duas pregas laterais."}
               fetchPriority="high"
               className="uniform"
             />
