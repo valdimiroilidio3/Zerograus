@@ -95,7 +95,7 @@ for (const c of categorias) {
 const defaults = new Map(campos.map(([, id, , texto]) => [id, texto]));
 export const conteudo = (visual: Visual, id: string) =>
   visual.textos?.[id]?.texto?.trim() || defaults.get(id) || "";
-export function validarVisual(v: Visual) {
+export function validarVisual(v: Visual, extras: string[] = []) {
   const intervalo = (n: number | undefined, min: number, max: number) =>
     n === undefined || (Number.isFinite(n) && n >= min && n <= max);
   const cor = (c?: string) => c === undefined || /^#[a-f0-9]{6}$/i.test(c);
@@ -110,7 +110,7 @@ export function validarVisual(v: Visual) {
     return "Confirma o enquadramento e as cores.";
   for (const [id, f] of Object.entries(v.textos ?? {})) {
     if (
-      !defaults.has(id) ||
+      (!defaults.has(id) && !extras.includes(id)) ||
       !f ||
       !cor(f.cor) ||
       (f.texto !== undefined &&

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
  * Revela elementos `.reveal` quando entram no ecrã.
  * Respeta prefers-reduced-motion (o CSS já anula o estado inicial).
  */
-export function useReveal() {
+export function useReveal(seccoes: string) {
   useEffect(() => {
     const alvos = Array.from(document.querySelectorAll<HTMLElement>(".reveal:not(.is-in)"));
     if (!alvos.length) return;
@@ -28,7 +28,7 @@ export function useReveal() {
 
     alvos.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [seccoes]);
 }
 
 /** Secção ativa no índice lateral do catálogo. */
@@ -65,5 +65,5 @@ export function useSecaoAtiva(ids: string[]): string {
     };
   }, [ids]);
 
-  return ativa;
+  return ids.includes(ativa) ? ativa : ids[0] ?? "";
 }

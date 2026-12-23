@@ -254,3 +254,34 @@
     gap: 8px;
   }
 }
+.gestao .ferramentas-produtos {
+  align-items: end;
+}
+.gestao .ferramentas-produtos label {
+  flex-basis: 220px;
+}
+.gestao .cartao[data-novo="true"] {
+  border-color: #ed946c;
+  background: linear-gradient(135deg, #fff8f2, white 38%);
+}
+.gestao .cartao[data-novo="true"] input {
+  scroll-margin-top: 140px;
+}
+.gestao .sem-foto {
+  width: 136px;
+  aspect-ratio: 1;
+  border: 1px dashed #b8c7da;
+  border-radius: 14px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: #536887;
+  background: #f4f7fa;
+}
+.gestao .pagina-item {padding:18px 0;border-top:1px solid #e5eaf2;overflow-wrap:anywhere}
+.gestao .pagina-item strong{display:flex;align-items:center;gap:10px;font-size:17px}
+.gestao .pagina-item small{display:block;margin:6px 0 0 30px;color:#536887;font-size:13px}
+.gestao .contexto-escola{display:flex;gap:12px;flex-wrap:wrap;background:#e1ecff;border-radius:12px;padding:15px;margin-top:16px;overflow-wrap:anywhere}
+.gestao .visibilidade{justify-self:start}
+.gestao .visibilidade[aria-pressed=true]{background:#e6f6ee;color:#145939}

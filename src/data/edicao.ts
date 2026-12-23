@@ -1,4 +1,4 @@
-import { validarVisual, type Visual } from './visual.ts';
+import { conteudo, validarVisual, type Visual } from "./visual.ts";
 import { categorias, produtos, contactos, type Faixa } from "./catalogo.ts";
 
 const paleta: Record<string, string[]> = {
@@ -14,7 +14,10 @@ const paleta: Record<string, string[]> = {
   acessorios: ["#ffe3c6", "#94420d"],
 };
 export type Artigo = {
+  oculto?: boolean;
   id: string;
+  nome?: string;
+  categoria?: string;
   faixas: Faixa[];
   foto?: string;
   alt?: string;
@@ -27,6 +30,7 @@ export type Seccao = {
   foto?: string;
 };
 export type Edicao = {
+  escola?: string;
   visual?: Visual;
   versao: number;
   atualizado: string | null;
@@ -46,6 +50,37 @@ export const original: Edicao = {
   })),
   contactos: { telefones: contactos.telefones, moradas: contactos.moradas },
 };
+
+const basePorId = new Map(produtos.map((p) => [p.id, p]));
+export const personalizado = (a: Artigo) => !basePorId.has(a.id);
+export const sapatoOriginal = (id: string) =>
+  id === "sapatos" || id === "sapatos-femininos";
+
+// Os 34 artigos iniciais mantêm os seus identificadores e secções de origem.
+export function produtoDe(a: Artigo, visual: Visual = {}) {
+  const base = basePorId.get(a.id);
+  return {
+    id: a.id,
+    nome: base
+      ? conteudo(visual, "art-" + a.id)
+      : a.nome?.trim() || "Novo produto",
+    categoria: base?.categoria ?? a.categoria ?? "",
+    faixas: a.faixas,
+    foto: a.foto,
+    alt: a.alt,
+  };
+}
+export function novoArtigo(categoria: string): Artigo {
+  return {
+    id: "novo-" + crypto.randomUUID(),
+    nome: "",
+    categoria,
+    faixas:
+      categoria === "sapatos"
+        ? [{ price: 0, label: "0", pares: [[0, 0]] }]
+        : [{ price: 0, label: null }],
+  };
+}
 
 function luminosidade(cor: string) {
   if (!/^#[a-f0-9]{6}$/i.test(cor)) return NaN;
@@ -67,14 +102,17 @@ function fotoValida(foto?: string) {
 function texto(v: string, max = 140) {
   return typeof v === "string" && !!v.trim() && v.length <= max;
 }
-export function validar(e: Edicao): string | null {
+export function validar(e: Edicao, escolarPublico = false): string | null {
+  if (e.escola && !e.artigos.some((a) => !a.oculto))
+    return "Escolhe pelo menos um produto visível nesta página.";
   if (
     !Number.isInteger(e.versao) ||
     (e.atualizado !== null && !Number.isFinite(Date.parse(e.atualizado)))
   )
     return "Versão inválida.";
   if (
-    e.artigos.length !== produtos.length ||
+    (!escolarPublico &&
+      produtos.some((p) => !e.artigos.some((a) => a.id === p.id))) ||
     e.seccoes.length !== categorias.length ||
     !unicos(e.artigos.map((p) => p.id)) ||
     !unicos(e.seccoes.map((c) => c.id))
@@ -90,13 +128,22 @@ export function validar(e: Edicao): string | null {
     ))
       return `${ref.nome}: usa um fundo mais claro e um título mais escuro.`;
   }
+  const nomes = new Map<string, boolean>();
   for (const a of e.artigos) {
-    const p = produtos.find((x) => x.id === a.id);
+    const extra = personalizado(a);
     if (
-      !p ||
-      !fotoValida(a.foto) ||
-      (a.alt !== undefined && !texto(a.alt, 250))
+      extra &&
+      (!/^novo-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(a.id) ||
+        !categorias.some((c) => c.id === a.categoria) ||
+        !texto(a.nome ?? "", 90))
     )
+      return "Indica o nome e a secção do novo produto.";
+    const p = produtoDe(a, e.visual);
+    const chave = p.categoria + ":" + p.nome.toLowerCase().replace(/\s+/g, " ");
+    if (nomes.has(chave) && (extra || nomes.get(chave)))
+      return `${p.nome}: já existe um produto com este nome na mesma secção.`;
+    nomes.set(chave, extra);
+    if (!fotoValida(a.foto) || (a.alt !== undefined && !texto(a.alt, 250)))
       return "Verifica as fotografias e descrições.";
     const f = a.faixas;
     if (
@@ -140,8 +187,10 @@ export function validar(e: Edicao): string | null {
         }
       }
       if (
+        sapatoOriginal(a.id) &&
+        e.artigos.some((x) => x.id === "sapatos") &&
         JSON.stringify(f) !==
-        JSON.stringify(e.artigos.find((x) => x.id === "sapatos")?.faixas)
+          JSON.stringify(e.artigos.find((x) => x.id === "sapatos")?.faixas)
       )
         return "Os dois modelos de sapatos devem ter as mesmas faixas.";
     }
@@ -168,5 +217,12 @@ export function validar(e: Edicao): string | null {
     JSON.stringify(e.seccoes).length > 3900000
   )
     return "Fotografias demasiado grandes. Reduz o tamanho das imagens.";
-  return validarVisual(e.visual ?? {});
+  return validarVisual(
+    e.visual ?? {},
+    escolarPublico
+      ? Object.keys(e.visual?.textos ?? {}).filter((id) =>
+          id.startsWith("art-novo-"),
+        )
+      : e.artigos.filter(personalizado).map((a) => "art-" + a.id),
+  );
 }

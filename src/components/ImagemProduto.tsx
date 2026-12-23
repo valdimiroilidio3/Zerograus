@@ -1,3 +1,4 @@
+import { Package } from "lucide-react";
 import { useDados } from "../data/publicacao";
 
 declare const __ALT_PRODUTOS__: Record<string, string>;
@@ -11,11 +12,28 @@ export function originalProduto(id: string) {
   return imagens[`../assets/produtos/${id}.webp`];
 }
 
-export function ImagemProduto({ id, miniatura = false }: { id: string; miniatura?: boolean }) {
-  const produto = useDados().produtos.find(p => p.id === id);
+export function ImagemProduto({
+  id,
+  miniatura = false,
+}: {
+  id: string;
+  miniatura?: boolean;
+}) {
+  const produto = useDados().produtos.find((p) => p.id === id);
   const src = produto?.foto ?? originalProduto(id);
-  const alt = produto?.alt ?? (produto?.foto ? produto.nome : undefined) ?? __ALT_PRODUTOS__[id];
-  if (!src || !alt) return null;
+  const alt =
+    produto?.alt ??
+    (produto?.foto ? produto.nome : undefined) ??
+    __ALT_PRODUTOS__[id];
+  if (!src || !alt)
+    return (
+      <div
+        aria-hidden="true"
+        className={`grid place-items-center rounded-lg bg-paper-2 text-graphite ${miniatura ? "size-14 shrink-0 sm:size-16" : "mb-5 aspect-square w-full max-w-52"}`}
+      >
+        <Package size={miniatura ? 22 : 36} strokeWidth={1.25} />
+      </div>
+    );
 
   if (miniatura) {
     return (

@@ -12,9 +12,9 @@ O endereço `/admin` serve o formulário de entrada, sem links no catálogo púb
 
 ## Utilização
 
-- **Editor:** escolhe a secção e altera fotografias, descrições, ordem dos artigos, grupos de tamanhos e preços inteiros em MT. Os acessórios têm um só preço. Os dois modelos de sapatos partilham a grelha; cada par é introduzido manualmente, sem conversões automáticas.
+- **Editor:** escolhe a secção e altera fotografias, descrições, ordem dos artigos, grupos de tamanhos e preços inteiros em MT. Os acessórios têm um só preço. Os dois modelos originais de sapatos partilham a grelha; cada par é introduzido manualmente, sem conversões automáticas.
 - **Administrador:** também muda capas e legendas, cores, ordem das secções, números nacionais de 9 dígitos e moradas. A numeração do índice é recalculada. Usar fundos claros e títulos escuros.
-- **Fotografias:** usar imagens autorizadas em JPG, PNG ou WebP até 10 MB. O painel recorta ao centro e converte para WebP (520 × 520 nos produtos; 1128 × 752 nas capas). Conferir o recorte antes de publicar. A página de abertura e a fotografia da loja não são editadas neste painel.
+- **Fotografias:** usar imagens autorizadas em JPG, PNG ou WebP até 10 MB. O painel recorta ao centro e converte para WebP (520 × 520 nos produtos; 1128 × 752 nas capas). Conferir o recorte antes de publicar. Para a página de abertura e a fotografia da loja, usar o Estúdio.
 - **Publicar:** requer internet. A primeira publicação parte das 34 referências e 10 secções existentes. Uma edição concorrente é recusada: anotar as mudanças, sair e reaplicar sobre a versão mais recente. Só existe uma versão no servidor; fazer cópias de segurança antes de grandes mudanças. Não introduzir dados privados nos campos publicados.
 - **Catálogo:** ao abrir ou recuperar a ligação, procura uma versão mais recente e guarda os dados e fotos publicados no Cache Storage. Sem ligação, usa a última versão guardada ou, se indisponível, os dados incluídos no site. O painel não é guardado como página offline. A implantação inicial requer nova compilação; as publicações seguintes no painel não precisam dela.
 
@@ -27,3 +27,22 @@ O endereço `/admin` serve o formulário de entrada, sem links no catálogo púb
 Aplicar também `supabase/migrations/202612210002_visual.sql` após a migração inicial. Esta versão mantém a função anterior para os editores; só os administradores podem publicar o campo `visual`. A publicação do design e dos dados é atómica. As imagens já preparadas para a web são guardadas na mesma edição, não as fotografias originais.
 
 Em **Estúdio**, selecionar um texto na pré-visualização ou escolher **Área → Elemento**. Os campos de tamanho vazios usam os valores responsivos originais. **Hero** permite substituir a campanha, alternar os efeitos ou usar apenas a imagem de uniforme. Para manter a comparação, enviar fotografias alinhadas de ambas as versões. **Rodapé** controla a fotografia, o fundo e o número de contactos inicialmente visíveis. Os restantes números continuam públicos em «Ver mais». Desfazer e refazer operam sobre as últimas 20 alterações da sessão antes de publicar. A pré-visualização não publica nem guarda rascunhos no dispositivo.
+
+
+## Adicionar produtos
+
+Depois das duas migrações anteriores, aplicar `supabase/migrations/202612210003_produtos.sql` antes de disponibilizar esta versão. A migração substitui apenas a função de publicação: não altera preços, fotografias ou produtos já guardados.
+
+Em **Produtos**, escolher a secção e carregar em **Adicionar produto**. Introduzir um nome único na secção e um preço em MT. A fotografia é opcional. É possível configurar grupos de tamanhos, ordenar a ficha e cancelar apenas o novo artigo antes de publicar. Acessórios têm um preço único; novos modelos de sapatos recebem os seus próprios pares e preços, sem afetar a grelha dos dois originais. O administrador também pode personalizar a tipografia do artigo no Estúdio.
+
+A publicação inclui todas as edições pendentes. O número de artigos deixa de ser fixo, mantendo o limite global de tamanho da edição e a proteção contra remoção de artigos já publicados. Produtos novos são carregados na pesquisa, nas secções e na cópia offline ao reabrir o site com internet.
+
+## Páginas de escolas
+
+Aplicar `supabase/migrations/202612210004_paginas.sql` depois das anteriores. Em **Páginas** (apenas administradores), indicar o nome e confirmar o endereço antes de criar. Usar 3 a 60 letras minúsculas sem acentos, números ou hífen interior. O endereço é fixo. A nova página começa em rascunho e copia a última edição publicada do catálogo geral, com o nome da escola no selo da campanha. As alterações futuras são independentes.
+
+- **Editar** abre os produtos da página. Selecionar os artigos visíveis, ajustar preços, tamanhos e fotos, adicionar produtos e personalizar no Estúdio. As secções sem produtos visíveis desaparecem também da navegação e da pesquisa. Manter pelo menos um artigo visível.
+- **Guardar rascunho** guarda sem ativar o link. **Publicar página** torna a edição acessível a quem conhecer o endereço. Em Páginas, usar **Copiar link**. **Despublicar** desativa o endereço e guarda a edição como rascunho. Uma cópia já aberta ou partilhada não pode ser apagada à distância.
+- Abrir **Páginas → Catálogo principal → Editar** para voltar a editar o catálogo geral. Guardar primeiro as alterações locais.
+
+Os links são partilháveis e não constituem autenticação. Não há índice público das escolas nem ligações internas para o catálogo geral. A instrução `noindex` pede a exclusão dos motores de pesquisa; não impede adivinhar endereços, escrever `/` ou usar o histórico do navegador. As escolas requerem rede e não usam o modo offline do catálogo principal.

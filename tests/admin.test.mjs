@@ -2,7 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import { original, validar } from "../src/data/edicao.ts";
+import {
+  original,
+  validar,
+  novoArtigo,
+  produtoDe,
+} from "../src/data/edicao.ts";
 
 test("Valida catálogo de origem, fotografias, contactos, contraste, preços e pares", () => {
   assert.equal(validar(original), null);
@@ -39,6 +44,9 @@ test("PostgreSQL: apenas a equipa publica; só admin altera secções e contacto
   );
   await pg.exec(
     readFileSync("supabase/migrations/202612210002_visual.sql", "utf8"),
+  );
+  await pg.exec(
+    readFileSync("supabase/migrations/202612210003_produtos.sql", "utf8"),
   );
   const visual = {
     limite: 2,
@@ -79,10 +87,68 @@ test("PostgreSQL: apenas a equipa publica; só admin altera secções e contacto
   assert.equal((await publicar(1, true)).rows[0].versao, 2);
   assert.equal((await publicarVisual()).rows[0].versao, 3);
   await assert.rejects(publicarVisual(), /CONFLITO/);
+  const novo = {
+    ...novoArtigo("camisas"),
+    nome: "Camisa de linho",
+    faixas: [{ label: "S, M", price: 720 }],
+  };
+  const artigos = [...original.artigos, novo];
+  await assert.rejects(
+    publicar(3, true, [...artigos, novo]),
+    /Produtos inválidos/,
+  );
+  await assert.rejects(
+    publicar(3, true, [
+      ...original.artigos,
+      { ...novo, categoria: "inexistente" },
+    ]),
+    /Produtos inválidos/,
+  );
+  await assert.rejects(
+    publicar(3, true, artigos.slice(1)),
+    /Produtos inválidos/,
+  );
+  await assert.rejects(
+    publicar(3, true, [...artigos, { ...novo, id: novoArtigo("camisas").id }]),
+    /Produtos inválidos/,
+  );
+  const resultado = await pg.query(
+    "select * from zg_publicar_visual(3,$1,null,null,$2)",
+    [JSON.stringify(artigos), JSON.stringify(visual)],
+  );
+  assert.equal(resultado.rows[0].versao, 4);
+  await assert.rejects(publicar(4, true), /Produtos inválidos/);
   await pg.exec("set role anon");
   await assert.rejects(publicarVisual(), negado);
   const { rows } = await pg.query("select * from zg_catalogo");
   assert.equal(validar(rows[0]), null);
+  assert.deepEqual(rows[0].artigos.at(-1), novo);
   assert.deepEqual(rows[0].visual, visual);
   assert.deepEqual(rows[0].contactos, original.contactos);
+});
+
+test("Novos artigos: nome único por secção, preço, acessórios e numeração independente", () => {
+  const e = structuredClone(original);
+  const p = novoArtigo("acessorios");
+  e.artigos.push(p);
+  assert.ok(validar(e));
+  p.nome = "Laço";
+  assert.ok(validar(e));
+  p.faixas[0].price = 300;
+  assert.equal(validar(e), null);
+  assert.equal(produtoDe(p).nome, "Laço");
+  p.nome = "  MEIAS ";
+  assert.match(validar(e), /já existe/);
+  p.nome = "Laço";
+  p.faixas[0].label = "S";
+  assert.ok(validar(e));
+  p.faixas[0].label = null;
+  const sapato = novoArtigo("sapatos");
+  sapato.nome = "Sapatos de desporto";
+  e.artigos.push(sapato);
+  sapato.faixas[0].price = 1200;
+  assert.ok(validar(e));
+  sapato.faixas = [{ label: "7", price: 1200, pares: [[7, 27]] }];
+  e.visual = { textos: { ["art-" + p.id]: { movel: 14 } } };
+  assert.equal(validar(e), null);
 });

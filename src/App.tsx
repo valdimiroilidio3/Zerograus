@@ -1,4 +1,4 @@
-import {prever} from "./data/publicacao";
+import {prever, useDados} from "./data/publicacao";
 import { useCallback, useEffect, useState } from "react";
 import { Catalogo } from "./components/Catalogo";
 import { Hero } from "./components/Hero";
@@ -11,7 +11,8 @@ export default function App() {
   const [intro, setIntro] = useState(!prever);
   const terminarIntro = useCallback(() => setIntro(false), []);
 
-  useReveal();
+  const { ids } = useDados();
+  useReveal(ids.join(","));
 
   useEffect(() => {
     document.body.style.overflow = intro ? "hidden" : "";

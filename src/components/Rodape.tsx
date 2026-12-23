@@ -78,7 +78,7 @@ function Telefone({ numero }: { numero: string }) {
 }
 
 export function Rodape() {
-  const { contactos, produtos } = useDados();
+  const { contactos, produtos, escola, ids } = useDados();
   const {props,txt,visual}=useTexto();
   const [todos,expandir]=useState(false);
   const limite=visual.limite||contactos.telefones.length;
@@ -128,14 +128,14 @@ export function Rodape() {
           />
         </div>
 
-        <CatalogoOffline />
+        {!escola && <CatalogoOffline />}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-white/20 py-5">
           <nav aria-label="Rodapé" className="flex flex-wrap gap-x-5 sm:gap-x-7">
             {[
               ["#topo", "Início"],
               ["#catalogo", "Catálogo"],
               ["#acessorios", "Acessórios"],
-            ].map(([href, texto]) => (
+            ].filter(([href])=>href!=="#acessorios"||ids.includes("acessorios")).map(([href, texto]) => (
               <a key={href} href={href} className="flex min-h-11 items-center text-sm font-medium transition-colors hover:text-orange-300">
                 {texto}
               </a>

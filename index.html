@@ -21,7 +21,19 @@
       content="Uniformes que representam. Modelos, tamanhos e preços da cotação 2027."
     />
     <meta property="og:locale" content="pt_MZ" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      if (["/", "/index.html"].includes(location.pathname)) {
+        const manifest = document.createElement("link");
+        manifest.rel = "manifest";
+        manifest.href = "/manifest.webmanifest";
+        document.head.append(manifest);
+      } else {
+        const robots = document.createElement("meta");
+        robots.name = "robots";
+        robots.content = "noindex, nofollow, noarchive";
+        document.head.append(robots);
+      }
+    </script>
     <meta name="apple-mobile-web-app-title" content="Zero Graus" />
     <meta name="mobile-web-app-capable" content="yes" />
   </head>

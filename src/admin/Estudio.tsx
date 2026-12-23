@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import { Monitor, Smartphone, RotateCcw, Upload } from "lucide-react";
 import {
-  campos,
+  campos as padroes,
   efeitos,
   fontes,
   type Visual,
   type Imagem,
   type Forma,
 } from "../data/visual";
-import type { Edicao } from "../data/edicao";
+import { personalizado, type Edicao } from "../data/edicao";
 import { categorias } from "../data/catalogo";
 import desktop from "../assets/images/uniforme.webp";
 import vertical from "../assets/images/portrait.webp";
@@ -60,10 +60,12 @@ export function Estudio({
   e,
   mudar,
   bloquear,
+  renomear,
   aviso,
 }: {
   e: Edicao;
   mudar: (v: Visual) => void;
+  renomear: (id: string, nome: string) => void;
   bloquear: (b: boolean) => void;
   aviso: (s: string) => void;
 }) {
@@ -71,7 +73,23 @@ export function Estudio({
   const [aba, setAba] = useState("Textos");
   const [campo, selecionar] = useState("linha0");
   const [movel, toggle] = useState(false);
-  const [grupo, , nome, padrao] = campos.find((c) => c[1] === campo)!;
+  const campos = useMemo(() => {
+    const lista = [...padroes];
+    for (const a of e.artigos.filter(personalizado))
+      lista.push([
+        a.categoria!,
+        "art-" + a.id,
+        a.nome || "Novo produto",
+        a.nome ?? "",
+      ]);
+    return lista;
+  }, [e.artigos]);
+  const [grupo, , nome, padrao] =
+    campos.find((c) => c[1] === campo) ?? padroes[0];
+  const novo = campo.startsWith("art-novo-");
+  useEffect(() => {
+    if (!campos.some((c) => c[1] === campo)) selecionar("linha0");
+  }, [campo, campos]);
   const alvo = aba === "Textos" ? grupo : aba === "Hero" ? "topo" : "contactos";
   const f = v.textos?.[campo] ?? {};
   function estilo(patch: Forma) {
@@ -108,7 +126,7 @@ export function Estudio({
       ro.disconnect();
       window.removeEventListener("message", receber);
     };
-  }, []);
+  }, [campos]);
   useEffect(() => {
     if (!pronto) return;
     const timer = setTimeout(() => {
@@ -263,9 +281,13 @@ export function Estudio({
               {nome}
               <textarea
                 rows={3}
-                maxLength={240}
+                maxLength={novo ? 90 : 240}
                 value={f.texto ?? padrao}
-                onChange={(ev) => estilo({ texto: ev.target.value })}
+                onChange={(ev) =>
+                  novo
+                    ? renomear(campo.slice(4), ev.target.value)
+                    : estilo({ texto: ev.target.value })
+                }
               />
             </label>
             <label>

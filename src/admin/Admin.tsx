@@ -1,3 +1,6 @@
+import { Paginas, salvarPagina } from "./Paginas";
+import type { Pagina } from "../data/paginas";
+import { Files } from "lucide-react";
 import { Estudio } from "./Estudio";
 import { Palette, Package, Layers, Phone, Undo2, Redo2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
@@ -13,9 +16,16 @@ import {
 import { Logo } from "../components/Logo";
 import { originalProduto } from "../components/ImagemProduto";
 import { img } from "../data/imagens";
-import { categorias, produtos, type Faixa } from "../data/catalogo";
+import { categorias, type Faixa } from "../data/catalogo";
 import { db, ler } from "../data/publicacao";
-import { validar, type Edicao } from "../data/edicao";
+import {
+  novoArtigo,
+  personalizado,
+  produtoDe,
+  sapatoOriginal,
+  validar,
+  type Edicao,
+} from "../data/edicao";
 import "./admin.css";
 
 type Acesso = { admin: boolean; edicao: Edicao };
@@ -183,6 +193,7 @@ function trocar<T>(lista: T[], a: number, b: number) {
   return nova;
 }
 function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
+  const [pagina, definirPagina] = useState<Pagina>();
   const [base, setBase] = useState(edicao);
   const [e, set] = useState(base);
   const [aba, abrir] = useState(admin ? "Estúdio" : "Produtos");
@@ -198,29 +209,109 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
     window.addEventListener("beforeunload", proteger);
     return () => window.removeEventListener("beforeunload", proteger);
   }, [alterado]);
-  const lista = e.artigos.filter(
-    (a) => produtos.find((p) => p.id === a.id)?.categoria === id,
-  );
+  const lista = e.artigos.filter((a) => produtoDe(a).categoria === id);
   function mudar(patch: Partial<Edicao>) {
     aviso("");
     guardar([...historico.slice(-19), e]);
     refazer([]);
     set({ ...e, ...patch });
   }
+  function adicionar() {
+    const novo = novoArtigo(id);
+    mudar({ artigos: [novo, ...e.artigos] });
+    requestAnimationFrame(() => document.getElementById(novo.id)?.focus());
+  }
+  function cancelar(item: string) {
+    if (!confirm("Descartar apenas este novo produto?")) return;
+    const textos = { ...e.visual?.textos };
+    delete textos["art-" + item];
+    mudar({
+      artigos: e.artigos.filter((a) => a.id !== item),
+      visual: { ...e.visual, textos },
+    });
+  }
   function faixas(item: string, grupos: Faixa[]) {
     mudar({
       artigos: e.artigos.map((a) =>
-        a.id === item || (id === "sapatos" && a.id.startsWith("sapatos"))
+        a.id === item || (sapatoOriginal(item) && sapatoOriginal(a.id))
           ? { ...a, faixas: grupos }
           : a,
       ),
     });
   }
-  async function publicar() {
+  function selecionarPagina(copia: Edicao, meta?: Pagina) {
+    definirPagina(meta);
+    setBase(copia);
+    set(copia);
+    guardar([]);
+    refazer([]);
+    aviso("");
+    escolher(copia.seccoes[0].id);
+    abrir("Produtos");
+    window.scrollTo(0, 0);
+  }
+  function navegar(nome: string) {
+    if (nome === "Páginas" && alterado) {
+      if (
+        !confirm(
+          "Descartar as alterações não guardadas antes de gerir páginas?",
+        )
+      )
+        return;
+      set(base);
+      guardar([]);
+      refazer([]);
+    }
+    aviso("");
+    abrir(nome);
+  }
+  async function publicar(ativar = true) {
     if (!db) return;
     const problema = validar(e);
     if (problema) return aviso(problema);
-    if (!confirm("Publicar estas alterações no catálogo público?")) return;
+    if (pagina) {
+      if (
+        ativar &&
+        !confirm(
+          `Publicar apenas em /${pagina.slug}? Confirma os preços dos produtos visíveis.`,
+        )
+      )
+        return;
+      if (
+        !ativar &&
+        pagina.publicada &&
+        !confirm(
+          "Retirar esta página do ar e guardar as alterações em rascunho?",
+        )
+      )
+        return;
+      bloquear(true);
+      aviso("A guardar…");
+      try {
+        const meta = await salvarPagina(pagina.slug, e, ativar);
+        const salva = {
+          ...e,
+          versao: meta.versao,
+          atualizado: meta.atualizado,
+        };
+        definirPagina(meta);
+        setBase(salva);
+        set(salva);
+        guardar([]);
+        refazer([]);
+        aviso(
+          ativar
+            ? "Página publicada: " + location.origin + "/" + meta.slug
+            : "Rascunho guardado. O link não está ativo.",
+        );
+      } catch (err) {
+        aviso(err instanceof Error ? err.message : "Não foi possível guardar.");
+      } finally {
+        bloquear(false);
+      }
+      return;
+    }
+    if (!confirm("Publicar estas alterações no catálogo principal?")) return;
     bloquear(true);
     aviso("A publicar…");
     try {
@@ -254,21 +345,28 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
     }
   }
   function foto(
-    src: string,
+    src: string | undefined,
     substituta: string | undefined,
     definir: (url?: string) => void,
     capa = false,
   ) {
     return (
       <div className="foto">
-        <img
-          className={capa ? "capa" : ""}
-          alt={capa ? "Capa da secção" : "Fotografia do produto"}
-          src={substituta ?? src}
-        />
+        {substituta || src ? (
+          <img
+            className={capa ? "capa" : ""}
+            alt={capa ? "Capa da secção" : "Fotografia do produto"}
+            src={substituta ?? src}
+          />
+        ) : (
+          <div className="sem-foto">
+            <Package size={34} aria-hidden />
+            Sem foto
+          </div>
+        )}
         <label className="ficheiro">
           <Upload size={16} />
-          Trocar foto
+          {src || substituta ? "Trocar foto" : "Adicionar foto"}
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -290,7 +388,9 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
           />
         </label>
         {substituta && (
-          <button onClick={() => definir()}>Repor original</button>
+          <button onClick={() => definir()}>
+            {src ? "Repor original" : "Remover foto"}
+          </button>
         )}
       </div>
     );
@@ -312,23 +412,41 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
         </div>
       </header>
       <div className="linha mt-4">
-        <h1>Estúdio Zero Graus</h1>
-        <a href="/" target="_blank" rel="noopener">
-          Ver catálogo ↗
-        </a>
+        <h1>{pagina?.nome ?? "Estúdio Zero Graus"}</h1>
+        {(!pagina || pagina.publicada) && (
+          <a
+            href={pagina ? "/" + pagina.slug : "/"}
+            target="_blank"
+            rel="noopener"
+          >
+            Ver catálogo ↗
+          </a>
+        )}
       </div>
+      {pagina && (
+        <div className="contexto-escola">
+          <b>
+            {pagina.publicada ? "Publicada" : "Rascunho"} · /{pagina.slug}
+          </b>
+          <span>
+            As alterações nesta página não afetam o catálogo principal.
+          </span>
+        </div>
+      )}
       <nav className="linha justify-start! my-5">
         {(admin
-          ? ["Estúdio", "Produtos", "Secções", "Contactos"]
+          ? ["Páginas", "Estúdio", "Produtos", "Secções", "Contactos"]
           : ["Produtos"]
         ).map((nome) => (
           <button
             key={nome}
             disabled={ocupado}
             aria-pressed={aba === nome}
-            onClick={() => abrir(nome)}
+            onClick={() => navegar(nome)}
           >
-            {nome === "Estúdio" ? (
+            {nome === "Páginas" ? (
+              <Files size={17} />
+            ) : nome === "Estúdio" ? (
               <Palette size={17} />
             ) : nome === "Produtos" ? (
               <Package size={17} />
@@ -341,90 +459,150 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
           </button>
         ))}
       </nav>
-      <div className="barra">
-        <div className="linha">
-          <div className="flex gap-1 items-center">
-            <button
-              disabled={ocupado || !historico.length}
-              aria-label="Desfazer"
-              onClick={() => {
-                refazer([e, ...futuro]);
-                set(historico.at(-1)!);
-                guardar(historico.slice(0, -1));
-                aviso("");
-              }}
-            >
-              <Undo2 size={16} />
-            </button>
-            <button
-              disabled={ocupado || !futuro.length}
-              aria-label="Refazer"
-              onClick={() => {
-                guardar([...historico, e]);
-                set(futuro[0]);
-                refazer(futuro.slice(1));
-                aviso("");
-              }}
-            >
-              <Redo2 size={16} />
-            </button>
-            <strong className="ml-2">
-              {alterado ? "Alterações por publicar" : `Versão ${base.versao}`}
-            </strong>
-          </div>
+      {aba !== "Páginas" && (
+        <div className="barra">
           <div className="linha">
-            <button
-              disabled={!alterado || ocupado}
-              onClick={() => {
-                if (confirm("Descartar todas as alterações?")) {
-                  set(base);
-                  guardar([]);
-                  refazer([]);
+            <div className="flex gap-1 items-center">
+              <button
+                disabled={ocupado || !historico.length}
+                aria-label="Desfazer"
+                onClick={() => {
+                  refazer([e, ...futuro]);
+                  set(historico.at(-1)!);
+                  guardar(historico.slice(0, -1));
                   aviso("");
+                }}
+              >
+                <Undo2 size={16} />
+              </button>
+              <button
+                disabled={ocupado || !futuro.length}
+                aria-label="Refazer"
+                onClick={() => {
+                  guardar([...historico, e]);
+                  set(futuro[0]);
+                  refazer(futuro.slice(1));
+                  aviso("");
+                }}
+              >
+                <Redo2 size={16} />
+              </button>
+              <strong className="ml-2">
+                {alterado ? "Alterações por publicar" : `Versão ${base.versao}`}
+              </strong>
+            </div>
+            <div className="linha">
+              <button
+                disabled={!alterado || ocupado}
+                onClick={() => {
+                  if (confirm("Descartar todas as alterações?")) {
+                    set(base);
+                    guardar([]);
+                    refazer([]);
+                    aviso("");
+                  }
+                }}
+              >
+                Descartar
+              </button>
+              <button
+                className="principal"
+                disabled={
+                  (!alterado && (!pagina || pagina.publicada)) || ocupado
                 }
-              }}
-            >
-              Descartar
-            </button>
-            <button
-              className="principal"
-              disabled={!alterado || ocupado}
-              onClick={publicar}
-            >
-              Publicar
-            </button>
+                onClick={() => publicar()}
+              >
+                {pagina ? "Publicar página" : "Publicar"}
+              </button>
+              {pagina && (
+                <button
+                  disabled={ocupado || (!alterado && !pagina.publicada)}
+                  onClick={() => publicar(false)}
+                >
+                  {pagina.publicada ? "Despublicar" : "Guardar rascunho"}
+                </button>
+              )}
+            </div>
           </div>
+          <p role="status" className="break-all">
+            {mensagem}
+          </p>
         </div>
-        <p role="status">{mensagem}</p>
-      </div>
+      )}
       <fieldset disabled={ocupado} className="grid min-w-0 gap-5 mt-6">
-        {aba === "Estúdio" && admin ? (
+        {aba === "Páginas" && admin ? (
+          <Paginas
+            atual={pagina}
+            selecionar={selecionarPagina}
+            ocupado={ocupado}
+            bloquear={bloquear}
+          />
+        ) : aba === "Estúdio" && admin ? (
           <Estudio
             e={e}
             mudar={(visual) => mudar({ visual })}
+            renomear={(item, nome) =>
+              mudar({
+                artigos: e.artigos.map((a) =>
+                  a.id === item ? { ...a, nome } : a,
+                ),
+              })
+            }
             bloquear={bloquear}
             aviso={aviso}
           />
         ) : aba === "Produtos" ? (
           <>
-            <label>
-              Secção
-              <select value={id} onChange={(ev) => escolher(ev.target.value)}>
-                {e.seccoes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {categorias.find((x) => x.id === c.id)!.nome}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="linha ferramentas-produtos">
+              <label className="flex-1 min-w-0">
+                Secção
+                <select value={id} onChange={(ev) => escolher(ev.target.value)}>
+                  {e.seccoes.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {categorias.find((x) => x.id === c.id)!.nome}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button className="principal" onClick={adicionar}>
+                <Plus size={18} />
+                Adicionar produto
+              </button>
+            </div>
+            {pagina && (
+              <div className="linha">
+                <strong>
+                  {lista.filter((a) => !a.oculto).length} de {lista.length}{" "}
+                  visíveis nesta secção
+                </strong>
+                <button
+                  onClick={() =>
+                    mudar({
+                      artigos: e.artigos.map((a) =>
+                        lista.includes(a)
+                          ? { ...a, oculto: lista.some((x) => !x.oculto) }
+                          : a,
+                      ),
+                    })
+                  }
+                >
+                  {lista.some((x) => !x.oculto)
+                    ? "Ocultar secção"
+                    : "Mostrar secção"}
+                </button>
+              </div>
+            )}
             {id === "sapatos" && (
               <p>
-                Os dois modelos partilham os preços e a numeração. Cada par
-                indica o número original e o europeu.
+                Os dois modelos originais partilham preços e numeração. Novos
+                modelos têm faixas próprias. Cada par indica o número original e
+                o europeu.
               </p>
             )}
             {lista.map((a, i) => {
-              const p = produtos.find((x) => x.id === a.id)!;
+              const p = produtoDe(a, e.visual);
+              const extra = personalizado(a);
+              const novo = extra && !base.artigos.some((x) => x.id === a.id);
               const pos = e.artigos.indexOf(a);
               const ajustar = (patch: Partial<typeof a>) =>
                 mudar({
@@ -433,9 +611,16 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
                   ),
                 });
               return (
-                <section key={a.id} className="cartao">
+                <section key={a.id} className="cartao" data-novo={novo}>
                   <div className="linha">
-                    <h2>{p.nome}</h2>
+                    <div className="min-w-0 break-words">
+                      {novo && (
+                        <span className="u-label text-zg-ink">
+                          Novo · Por publicar
+                        </span>
+                      )}
+                      <h2>{p.nome}</h2>
+                    </div>
                     <Ordem
                       nome={p.nome}
                       antes={i > 0}
@@ -451,6 +636,37 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
                       }
                     />
                   </div>
+                  {pagina && (
+                    <button
+                      className="visibilidade"
+                      aria-pressed={!a.oculto}
+                      onClick={() => ajustar({ oculto: !a.oculto })}
+                    >
+                      {a.oculto
+                        ? "Oculto · Mostrar produto"
+                        : "Visível · Ocultar produto"}
+                    </button>
+                  )}
+                  {extra && (
+                    <div className="linha ferramentas-produtos">
+                      <label className="flex-1 min-w-0">
+                        Nome do produto
+                        <input
+                          id={a.id}
+                          required
+                          maxLength={90}
+                          placeholder="Ex.: Camisa de linho"
+                          value={a.nome ?? ""}
+                          onChange={(ev) => ajustar({ nome: ev.target.value })}
+                        />
+                      </label>
+                      {novo && (
+                        <button onClick={() => cancelar(a.id)}>
+                          Cancelar novo produto
+                        </button>
+                      )}
+                    </div>
+                  )}
                   <div className="grid gap-6 sm:grid-cols-[170px_1fr]">
                     <div>
                       {foto(originalProduto(a.id), a.foto, (url) =>

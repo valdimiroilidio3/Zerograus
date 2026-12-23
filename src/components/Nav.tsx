@@ -1,3 +1,4 @@
+import { useDados } from "../data/publicacao";
 import { Consulta } from "./Consulta";
 import { Component as KineticNavigation } from "@/components/ui/sterling-gate-kinetic-navigation";
 import { Logo } from "./Logo";
@@ -10,5 +11,16 @@ const links = [
 ];
 
 export function Nav() {
-  return <KineticNavigation links={links} logo={<Logo />} actions={<Consulta />} />;
+  const { ids } = useDados();
+  return (
+    <KineticNavigation
+      links={
+        ids.includes("acessorios")
+          ? links
+          : links.filter((l) => l.href !== "#acessorios")
+      }
+      logo={<Logo />}
+      actions={<Consulta />}
+    />
+  );
 }

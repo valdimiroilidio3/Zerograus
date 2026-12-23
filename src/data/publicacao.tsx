@@ -8,8 +8,9 @@ import {
   type ReactNode,
 } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { slugValido, visiveis } from "./paginas";
 import { original, validar, type Edicao } from "./edicao";
-import { categorias, produtos } from "./catalogo";
+import { categorias } from "./catalogo";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -26,6 +27,10 @@ export const db =
         },
       })
     : null;
+export const caminho =
+  privado || ["/", "/index.html"].includes(location.pathname)
+    ? null
+    : location.pathname.slice(1).replace(/\/$/, "");
 const cacheKey = "/catalogo-publicado.json";
 const cacheName = "catalogo-" + url;
 
@@ -51,7 +56,8 @@ export async function ler(versao = -1) {
 
 function preparar(e: Edicao) {
   const visual = e.visual ?? {};
-  const secoes = e.seccoes.map((c, i) => ({
+  const { artigos, seccoes } = visiveis(e);
+  const secoes = seccoes.map((c, i) => ({
     ...categorias.find((x) => x.id === c.id)!,
     nome: conteudo(visual, "nome-" + c.id),
     resumo: conteudo(visual, "resumo-" + c.id),
@@ -61,17 +67,9 @@ function preparar(e: Edicao) {
     foto: c.foto,
     num: String(i + 1).padStart(2, "0"),
   }));
-  const artigos = e.artigos.map((a) => {
-    const p = produtos.find((x) => x.id === a.id)!;
-    return {
-      ...p,
-      nome: conteudo(visual, "art-" + a.id),
-      faixas: a.faixas,
-      foto: a.foto,
-      alt: a.alt,
-    };
-  });
+
   return {
+    escola: e.escola,
     visual,
     categorias: secoes,
     ids: secoes.map((c) => c.id),
@@ -89,8 +87,67 @@ function preparar(e: Edicao) {
 }
 const Dados = createContext(preparar(original));
 export const useDados = () => useContext(Dados);
+function Escola({ slug, children }: { slug: string; children: ReactNode }) {
+  const [resultado, mostrar] = useState<Edicao | null>();
+  useEffect(() => {
+    let ativo = true;
+    async function obter() {
+      if (!db || !slugValido(slug)) throw Error();
+      const { data, error } = await db.rpc("zg_ler_pagina", { caminho: slug });
+      if (error || !data?.escola || validar(data, true)) throw Error();
+      if (ativo) {
+        document.title = data.escola + " · Zero Graus";
+        mostrar(data);
+      }
+    }
+    const consultar = () =>
+      void obter().catch(() => {
+        if (ativo) mostrar(null);
+      });
+    consultar();
+    window.addEventListener("online", consultar);
+    return () => {
+      ativo = false;
+      window.removeEventListener("online", consultar);
+    };
+  }, [slug]);
+  const valor = useMemo(
+    () => (resultado ? preparar(resultado) : null),
+    [resultado],
+  );
+  if (!valor)
+    return (
+      <main
+        className="grid min-h-svh place-content-center bg-paper p-6 text-center text-zg-deep"
+        role="status"
+      >
+        <h1 className="font-display text-2xl font-semibold">
+          {resultado === null ? "Catálogo indisponível" : "A abrir catálogo…"}
+        </h1>
+        {resultado === null && (
+          <>
+            <p className="mt-3">Verifica o link e a ligação à internet.</p>
+            <button
+              className="mt-5 min-h-11 rounded-full bg-zg-deep px-5 text-white"
+              onClick={() => location.reload()}
+            >
+              Tentar novamente
+            </button>
+          </>
+        )}
+      </main>
+    );
+  return <Dados.Provider value={valor}>{children}</Dados.Provider>;
+}
 export function Publicacao({ children }: { children: ReactNode }) {
-  const [edicao, setEdicao] = useState(original);
+  return caminho !== null ? (
+    <Escola slug={caminho}>{children}</Escola>
+  ) : (
+    <Geral>{children}</Geral>
+  );
+}
+function Geral({ children }: { children: ReactNode }) {
+  const [edicao, setEdicao] = useState<Edicao | null>(prever ? null : original);
   useEffect(() => {
     if (prever) {
       document.documentElement.classList.add("prever");
@@ -171,6 +228,7 @@ export function Publicacao({ children }: { children: ReactNode }) {
       window.removeEventListener("online", atualizar);
     };
   }, []);
-  const valor = useMemo(() => preparar(edicao), [edicao]);
+  const valor = useMemo(() => edicao && preparar(edicao), [edicao]);
+  if (!valor) return null;
   return <Dados.Provider value={valor}>{children}</Dados.Provider>;
 }
