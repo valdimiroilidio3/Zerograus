@@ -142,28 +142,6 @@ body {
   }
 }
 
-.intro {
-  background: radial-gradient(ellipse at center, #fff 16%, #f5f5f7 100%);
-  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-}
-.intro-enter {
-  animation: introFade .14s cubic-bezier(.2, .7, .2, 1) both;
-}
-@keyframes introFade {
-  from { opacity: 0; transform: translateY(6px); }
-}
-.intro-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #2e398e, #0056ac 82%, #f78a36);
-}
-.intro-out {
-  animation: introOut .18s ease-in both;
-}
-@keyframes introOut {
-  to { opacity: 0; transform: scale(1.035); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -185,7 +163,14 @@ body {
   }
 }
 
+@media (width < 22rem) {
+  .sterling .nav-row:has(.guardar-pdf) { padding-inline: .625rem; }
+  .sterling .marca-nav { font-size: 1rem; }
+  .guardar-pdf svg { display: none; }
+}
+
 /* A pesquisa expande-se na própria barra, sem modal ou fundo sobre a página. */
+.nav-row:has(.pesquisa-nav[data-aberta="true"]) .guardar-pdf,
 .pesquisa-nav[data-aberta="true"] + button {
   display: none;
 }

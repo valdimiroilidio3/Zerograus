@@ -14,7 +14,7 @@ const apple =
   /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-export function CatalogoOffline({ pronto }: { pronto: boolean }) {
+export function CatalogoOffline() {
   const { atualizado } = useDados();
   const data = formato.format(new Date(atualizado));
   const [online, setOnline] = useState(navigator.onLine);
@@ -53,10 +53,9 @@ export function CatalogoOffline({ pronto }: { pronto: boolean }) {
     };
   }, []);
 
-  // Ouvir o pedido de instalação desde o início, mas só preparar a cópia
-  // offline depois da entrada, para não competir pela rede com a Hero.
+  // Preparar a cópia em segundo plano, sem bloquear a navegação.
   useEffect(() => {
-    if (!pronto || prever || !import.meta.env.PROD) return;
+    if (prever || !import.meta.env.PROD) return;
     if (!("serviceWorker" in navigator)) {
       setRecursos("erro");
       return;
@@ -99,7 +98,7 @@ export function CatalogoOffline({ pronto }: { pronto: boolean }) {
       sw.removeEventListener("controllerchange", verificar);
       window.removeEventListener("online", registar);
     };
-  }, [pronto]);
+  }, []);
 
   useEffect(() => {
     if (!guardado || !caminho || prever) return;

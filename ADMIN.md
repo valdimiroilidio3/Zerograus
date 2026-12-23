@@ -50,3 +50,7 @@ Os links são partilháveis e não constituem autenticação. Não há índice p
 ## Carregamento e cópia offline
 
 Publicar **toda a pasta `dist/`** gerada por `npm run build`, não apenas `index.html`. O Vite gera ficheiros com hash em `assets/` e prepara `sw.js` com os recursos públicos da mesma versão, incluindo os ficheiros de `public/emmanuel/`. As imagens fora da área inicial carregam a pedido. Abrir cada link uma primeira vez online no mesmo navegador e aguardar «Catálogo disponível offline» no rodapé. Reabrir esse mesmo endereço ou instalá-lo no dispositivo. Os dados são atualizados ao abrir e ao recuperar a rede. Limpar o armazenamento do site, usar navegação privada ou ficar sem espaço pode eliminar a cópia. O painel, a sincronização e serviços externos como mapas e WhatsApp requerem rede. Não aplicar cache imutável ao HTML, ao worker ou às fotos sem hash das escolas.
+
+## Guardar PDF
+
+O botão **Guardar PDF** (ou **PDF** nos ecrãs pequenos) exporta a edição visível do catálogo público, sem aplicar filtros da pesquisa. A geração é local, sem enviar fotos ou dados para um serviço de conversão. O módulo de exportação é carregado a pedido e incluído na cópia offline. Aguardar a indicação no rodapé antes de desligar a rede. O PDF inclui a data da edição, os artigos publicados, os preços em MT, os tamanhos e os contactos. O ficheiro guardado é independente do site: após uma atualização de preços é necessário descarregá-lo novamente. Despublicar uma página não revoga os PDF já partilhados.

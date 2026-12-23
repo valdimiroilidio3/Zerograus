@@ -1,4 +1,5 @@
 import { useDados } from "../data/publicacao";
+import { GuardarPdf } from "./GuardarPdf";
 import { Consulta } from "./Consulta";
 import { Component as KineticNavigation } from "@/components/ui/sterling-gate-kinetic-navigation";
 import { Logo } from "./Logo";
@@ -20,7 +21,12 @@ export function Nav() {
           : links.filter((l) => l.href !== "#acessorios")
       }
       logo={<Logo />}
-      actions={<Consulta />}
+      actions={
+        <>
+          <GuardarPdf />
+          <Consulta />
+        </>
+      }
     />
   );
 }

@@ -95,6 +95,11 @@ self.addEventListener('fetch', event => {
   }
   if (!['/', '/index.html'].includes(url.pathname)) return;
 
+  // Sem ligação, não iniciar sequer um pedido de navegação à rede.
+  if (self.navigator?.onLine === false) {
+    event.respondWith(caches.match('/', { cacheName }).then(hit => hit || fetch(request)));
+    return;
+  }
   // Não bloquear a leitura da página enquanto se guarda a nova cópia.
   const network = fetch(request, { cache: 'no-cache',
     signal: typeof AbortSignal !== 'undefined' ? AbortSignal.timeout?.(3000) : undefined,
