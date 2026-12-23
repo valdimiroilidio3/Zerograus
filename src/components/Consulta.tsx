@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import GooeyInput from "@/components/ui/gooey-input";
-import { useEffect, useRef, useState } from "react";
-import { categorias, faixasDisponiveis, produtos } from "../data/catalogo";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useDados } from "../data/publicacao";
 
 import { LinhaProduto } from "./Catalogo";
 
@@ -13,13 +13,13 @@ function normalizar(texto: string) {
     .replace(/[^a-z0-9]/g, "");
 }
 
-const indice = produtos.map((produto) => ({
-  produto,
-  nome: normalizar(produto.nome),
-  categoria: normalizar(categorias.find((c) => c.id === produto.categoria)?.nome ?? ""),
-}));
-
 export function Consulta() {
+  const { categorias, faixasDisponiveis, produtos } = useDados();
+  const indice = useMemo(() => produtos.map((produto) => ({
+    produto,
+    nome: normalizar(produto.nome),
+    categoria: normalizar(categorias.find((c) => c.id === produto.categoria)?.nome ?? ""),
+  })), [produtos, categorias]);
   const [faixa, setFaixa] = useState<string | null>(null);
   const [termo, setTermo] = useState("");
   const [categoriaId, setCategoriaId] = useState("");
