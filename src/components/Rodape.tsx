@@ -78,7 +78,7 @@ function Telefone({ numero }: { numero: string }) {
 }
 
 export function Rodape({ pronto }: { pronto: boolean }) {
-  const { contactos, produtos, escola, ids } = useDados();
+  const { contactos, produtos, ids } = useDados();
   const {props,txt,visual}=useTexto();
   const [todos,expandir]=useState(false);
   const limite=visual.limite||contactos.telefones.length;
@@ -128,7 +128,7 @@ export function Rodape({ pronto }: { pronto: boolean }) {
           />
         </div>
 
-        {!escola && <CatalogoOffline pronto={pronto} />}
+        <CatalogoOffline pronto={pronto} />
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-white/20 py-5">
           <nav aria-label="Rodapé" className="flex flex-wrap gap-x-5 sm:gap-x-7">
             {[

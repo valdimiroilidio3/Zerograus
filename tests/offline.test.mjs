@@ -59,7 +59,7 @@ test('A cópia offline é atualizada com HTML válido e sobrevive a falhas de re
   assert.equal(await abrir(), 'atualizado');
 });
 
-test('O HTML de outra versão nunca substitui a cópia offline nem há fallback para escolas', async () => {
+test('O HTML de outra versão nunca substitui a cópia offline; painel e pré-visualização ficam fora', async () => {
   const listeners = {};
   const origin = 'https://catalogo.example';
   const entry = '/assets/index-abc.js';
@@ -87,9 +87,56 @@ test('O HTML de outra versão nunca substitui a cópia offline nem há fallback 
   const request = (path, respondWith) => listeners.fetch({
     request: { url: origin + path, mode: 'navigate', method: 'GET' }, waitUntil, respondWith,
   });
-  request('/colegioemanuel', () => assert.fail('Escola intercetada'));
+  request('/?prever', () => assert.fail('Pré-visualização intercetada'));
   request('/admin', () => assert.fail('Admin intercetado'));
   request('/', () => {});
   await pending;
   assert.equal(files.get('/'), original);
+});
+
+test('Offline: cada escola abre apenas o seu link guardado, com fotos e manifesto próprios', async () => {
+  const origin = 'https://catalogo.example';
+  const listeners = {};
+  const foto = '/emmanuel/vertical.webp';
+  const html = '<script src="/assets/index.js"></script>';
+  const escolas = new Map([['/escolas/colegioemanuel.json', 'Colégio Emmanuel']]);
+  const worker = readFileSync('public/sw.js', 'utf8')
+    .replace('/* bundle */', JSON.stringify(foto))
+    .replace('/* publications */ null', '"dados"');
+  runInNewContext(worker, {
+    self: { location: { origin }, addEventListener: (type, fn) => { listeners[type] = fn; } },
+    caches: {
+      async match(path, { cacheName }) {
+        if (cacheName === 'dados') {
+          const nome = escolas.get(path);
+          return nome && new Response('dados privados do link', { headers: { 'X-Escola': encodeURIComponent(nome) } });
+        }
+        if (path === '/') return new Response(html);
+        if (path === foto) return new Response('imagem');
+        if (path === '/manifest.webmanifest') return Response.json(manifest);
+      },
+    },
+    fetch: async () => { throw new TypeError('offline'); }, URL, Response,
+  });
+  function abrir(path, mode = 'navigate') {
+    let resposta;
+    listeners.fetch({ request: { url: origin + path, mode, method: 'GET' },
+      respondWith: task => { resposta = task; } });
+    return resposta;
+  }
+  const pagina = await abrir('/colegioemanuel/?origem=partilha');
+  assert.equal(await pagina.text(), html);
+  assert.equal(pagina.headers.get('Referrer-Policy'), 'no-referrer');
+  assert.match(pagina.headers.get('X-Robots-Tag'), /noindex/);
+  assert.equal(await (await abrir(foto, 'no-cors')).text(), 'imagem');
+  const app = await (await abrir('/manifest.webmanifest?escola=colegioemanuel', 'cors')).json();
+  assert.equal(app.name, 'Colégio Emmanuel');
+  assert.equal(app.start_url, '/colegioemanuel');
+  assert.equal(app.id, app.start_url);
+  await assert.rejects(abrir('/outraescola'), /offline/);
+  assert.equal(abrir('/admin/'), undefined);
+  assert.equal(abrir('/api'), undefined);
+  assert.equal(abrir('/colegioemanuel', 'cors'), undefined);
+  escolas.clear();
+  await assert.rejects(abrir('/colegioemanuel'), /offline/);
 });

@@ -17,9 +17,12 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const prever = window.parent !== window && location.search === "?prever";
 export const privado = /^\/admin\/?$/.test(location.pathname);
 // Só leitura anónima. O cliente de autenticação fica no módulo do painel.
-const db = url && key
-  ? new PostgrestClient(`${url.replace(/\/$/, "")}/rest/v1`, { headers: { apikey: key } })
-  : null;
+const db =
+  url && key
+    ? new PostgrestClient(`${url.replace(/\/$/, "")}/rest/v1`, {
+        headers: { apikey: key },
+      })
+    : null;
 export const caminho =
   privado || ["/", "/index.html"].includes(location.pathname)
     ? null
@@ -80,67 +83,123 @@ function preparar(e: Edicao) {
 }
 const Dados = createContext(preparar(original));
 export const useDados = () => useContext(Dados);
-function Escola({ slug, children }: { slug: string; children: ReactNode }) {
-  const [resultado, mostrar] = useState<Edicao | null>();
+const Guardado = createContext(false);
+export const useGuardado = () => useContext(Guardado);
+
+// Só a resposta pública validada é persistida. Rascunhos, sessões e dados
+// do painel nunca passam por este caminho. A rede não bloqueia a leitura.
+function usePublicada(slug: string | null) {
+  const [resultado, mostrar] = useState<Edicao | null | undefined>(
+    slug !== null || prever ? undefined : original,
+  );
+  const [guardado, guardar] = useState(!db && slug === null);
   useEffect(() => {
-    let ativo = true;
-    async function obter() {
-      if (!db || !slugValido(slug)) throw Error();
-      const { data, error } = await db.rpc("zg_ler_pagina", { caminho: slug });
-      if (error || !data?.escola || validar(data, true)) throw Error();
-      if (ativo) {
-        document.title = data.escola + " · Zero Graus";
-        mostrar(data);
+    if (prever) return;
+    if (!db || (slug !== null && !slugValido(slug))) {
+      if (slug !== null) mostrar(null);
+      return;
+    }
+    const cliente = db;
+    const chave = slug ? `/escolas/${slug}.json` : cacheKey;
+    let atual: Edicao | null = null;
+    let pedido = 0;
+    let persistida = false;
+    function apresentar(e: Edicao | null, salvo: boolean) {
+      atual = e;
+      persistida = salvo;
+      if (slug)
+        document.title = e
+          ? `${e.escola} · Zero Graus`
+          : "Catálogo indisponível";
+      mostrar(e ?? (slug ? null : original));
+      guardar(salvo);
+    }
+    async function carregar(id: number) {
+      if (!atual) {
+        try {
+          const copia = await caches.match(chave, { cacheName });
+          const e = await copia?.json();
+          if (
+            id === pedido &&
+            e &&
+            Boolean(e.escola) === Boolean(slug) &&
+            !validar(e, !!slug)
+          ) {
+            apresentar(e, true);
+          }
+        } catch {
+          /* A rede funciona mesmo sem Cache Storage. */
+        }
+      }
+      if (id !== pedido) return;
+      if (!navigator.onLine) {
+        if (!atual && slug) apresentar(null, false);
+        return;
+      }
+      let nova: Edicao | null;
+      if (slug) {
+        const { data, error } = await cliente.rpc("zg_ler_pagina", {
+          caminho: slug,
+        });
+        if (id !== pedido) return;
+        if (error) throw Error();
+        if (data === null) {
+          // O servidor confirmou que o link deixou de estar publicado.
+          apresentar(null, false);
+          await (await caches.open(cacheName)).delete(chave);
+          return;
+        }
+        if (!data?.escola || validar(data, true)) throw Error();
+        nova = data;
+      } else {
+        nova = await ler(persistida && atual ? atual.versao : -1);
+      }
+      if (!nova || id !== pedido) return;
+      if (
+        atual &&
+        (nova.versao < atual.versao ||
+          (persistida && nova.versao === atual.versao))
+      )
+        return;
+      apresentar(nova, false);
+      const cache = await caches.open(cacheName);
+      if (id !== pedido) return;
+      await cache.put(
+        chave,
+        new Response(JSON.stringify(nova), {
+          headers: {
+            "Content-Type": "application/json",
+            "X-Escola": encodeURIComponent(nova.escola ?? ""),
+          },
+        }),
+      );
+      if (id === pedido) {
+        persistida = true;
+        guardar(true);
       }
     }
-    const consultar = () =>
-      void obter().catch(() => {
-        if (ativo) mostrar(null);
+    const consultar = () => {
+      const id = ++pedido;
+      void carregar(id).catch(() => {
+        if (id === pedido && !atual && slug) apresentar(null, false);
       });
+    };
     consultar();
     window.addEventListener("online", consultar);
     return () => {
-      ativo = false;
+      pedido++;
       window.removeEventListener("online", consultar);
     };
   }, [slug]);
+  return { resultado, guardado, mostrar };
+}
+
+export function Publicacao({ children }: { children: ReactNode }) {
+  const { resultado, guardado, mostrar: setEdicao } = usePublicada(caminho);
   const valor = useMemo(
     () => (resultado ? preparar(resultado) : null),
     [resultado],
   );
-  if (!valor)
-    return (
-      <main
-        className="grid min-h-svh place-content-center bg-paper p-6 text-center text-zg-deep"
-        role="status"
-      >
-        <h1 className="font-display text-2xl font-semibold">
-          {resultado === null ? "Catálogo indisponível" : "A abrir catálogo…"}
-        </h1>
-        {resultado === null && (
-          <>
-            <p className="mt-3">Verifica o link e a ligação à internet.</p>
-            <button
-              className="mt-5 min-h-11 rounded-full bg-zg-deep px-5 text-white"
-              onClick={() => location.reload()}
-            >
-              Tentar novamente
-            </button>
-          </>
-        )}
-      </main>
-    );
-  return <Dados.Provider value={valor}>{children}</Dados.Provider>;
-}
-export function Publicacao({ children }: { children: ReactNode }) {
-  return caminho !== null ? (
-    <Escola slug={caminho}>{children}</Escola>
-  ) : (
-    <Geral>{children}</Geral>
-  );
-}
-function Geral({ children }: { children: ReactNode }) {
-  const [edicao, setEdicao] = useState<Edicao | null>(prever ? null : original);
   useEffect(() => {
     if (prever) {
       document.documentElement.classList.add("prever");
@@ -184,44 +243,33 @@ function Geral({ children }: { children: ReactNode }) {
         document.removeEventListener("click", selecionar, true);
       };
     }
-    if (!db) return;
-    let ativo = true;
-    let versao = 0;
-    async function carregar() {
-      try {
-        const copia = await caches.match(cacheKey, { cacheName });
-        if (copia) {
-          const e = await copia.json();
-          if (e.versao > versao && !validar(e) && ativo) {
-            versao = e.versao;
-            setEdicao(e);
-          }
-        }
-      } catch {
-        /* O armazenamento pode estar bloqueado. */
-      }
-      if (!ativo) return;
-      const nova = await ler(versao);
-      if (nova && ativo && nova.versao > versao) {
-        versao = nova.versao;
-        setEdicao(nova);
-        const cache = await caches.open(cacheName);
-        await cache.put(cacheKey, Response.json(nova));
-      }
-    }
-    const atualizar = () => {
-      void carregar().catch(() => {
-        /* Manter a última edição válida sem rede. */
-      });
-    };
-    atualizar();
-    window.addEventListener("online", atualizar);
-    return () => {
-      ativo = false;
-      window.removeEventListener("online", atualizar);
-    };
-  }, []);
-  const valor = useMemo(() => edicao && preparar(edicao), [edicao]);
-  if (!valor) return null;
-  return <Dados.Provider value={valor}>{children}</Dados.Provider>;
+  }, [setEdicao]);
+  if (prever && !valor) return null;
+  if (!valor)
+    return (
+      <main
+        className="grid min-h-svh place-content-center bg-paper p-6 text-center text-zg-deep"
+        role="status"
+      >
+        <h1 className="font-display text-2xl font-semibold">
+          {resultado === null ? "Catálogo indisponível" : "A abrir catálogo…"}
+        </h1>
+        {resultado === null && (
+          <>
+            <p className="mt-3">Verifica o link e a ligação à internet.</p>
+            <button
+              className="mt-5 min-h-11 rounded-full bg-zg-deep px-5 text-white"
+              onClick={() => location.reload()}
+            >
+              Tentar novamente
+            </button>
+          </>
+        )}
+      </main>
+    );
+  return (
+    <Guardado.Provider value={guardado}>
+      <Dados.Provider value={valor}>{children}</Dados.Provider>
+    </Guardado.Provider>
+  );
 }
