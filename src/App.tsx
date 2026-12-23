@@ -1,7 +1,5 @@
 import {prever, useDados} from "./data/publicacao";
 import { useCallback, useEffect, useState } from "react";
-import { useVitrine } from "./components/useVitrine";
-import { Vitrine } from "./components/Vitrine";
 import { Catalogo } from "./components/Catalogo";
 import { Hero } from "./components/Hero";
 import { Intro } from "./components/Intro";
@@ -14,8 +12,7 @@ export default function App() {
   const terminarIntro = useCallback(() => setIntro(false), []);
 
   const { ids } = useDados();
-  const vitrine = useVitrine();
-  useReveal(`${vitrine}:${ids.join(",")}`);
+  useReveal(ids.join(","));
 
   useEffect(() => {
     document.body.style.overflow = intro ? "hidden" : "";
@@ -28,7 +25,7 @@ export default function App() {
     <div className="min-h-screen bg-paper">
       {intro && <Intro onTerminar={terminarIntro} />}
 
-      <div inert={intro} data-vitrine={vitrine || undefined}>
+      <div inert={intro}>
         <a
           href="#catalogo"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:text-paper"
@@ -40,7 +37,7 @@ export default function App() {
 
         <main>
           <Hero />
-          {vitrine ? <Vitrine /> : <Catalogo />}
+          <Catalogo />
         </main>
 
         <Rodape pronto={!intro} />
