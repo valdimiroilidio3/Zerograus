@@ -1,3 +1,5 @@
+import {useTexto} from "./Texto";
+import {useState} from "react";
 import { CatalogoOffline } from "./CatalogoOffline";
 import { ArrowUp } from "lucide-react";
 import appleMaps from "../assets/icons/apple-maps.webp";
@@ -77,15 +79,19 @@ function Telefone({ numero }: { numero: string }) {
 
 export function Rodape() {
   const { contactos, produtos } = useDados();
+  const {props,txt,visual}=useTexto();
+  const [todos,expandir]=useState(false);
+  const limite=visual.limite||contactos.telefones.length;
+  const outros=contactos.telefones.length-limite;
   return (
-    <footer id="contactos" className="scroll-mt-16 bg-linear-to-br from-zg-deep to-[#061932] text-paper">
+    <footer style={{background:visual.fundo}} id="contactos" className="scroll-mt-16 bg-linear-to-br from-zg-deep to-[#061932] text-paper">
       <div className="mx-auto max-w-[1400px] px-5 pt-10 pb-7 sm:px-8 lg:px-12 lg:pt-14">
         <div className="flex items-center justify-between gap-2 border-b border-white/20 pb-7 lg:pb-10">
           <a href="#topo" aria-label="Zero Graus Uniformes — início">
             <Logo variante="rodape" />
           </a>
           <a href="#topo" aria-label="Voltar ao topo" className="group flex items-center gap-3 text-sm font-medium">
-            <span className="hidden sm:inline">Voltar ao topo</span>
+            <span className="hidden sm:inline" {...props("voltar")}>{txt("voltar")}</span>
             <span className="grid size-11 place-items-center rounded-full border border-white/35 transition-colors group-hover:border-orange-400 group-hover:text-orange-400">
               <ArrowUp size={20} aria-hidden="true" />
             </span>
@@ -95,16 +101,17 @@ export function Rodape() {
         <div className="grid items-start gap-9 py-9 md:grid-cols-2 lg:grid-cols-3 lg:gap-12 lg:py-12 xl:gap-16">
           <section className="lg:col-start-3 lg:row-start-1">
             <h2 className="flex items-baseline justify-between gap-2 font-display text-2xl font-semibold tracking-tight">
-              Contactos <span className="u-label text-orange-300">+258</span>
+              <span {...props("contactos")}>{txt("contactos")}</span> <span className="u-label text-orange-300">+258</span>
             </h2>
             <ul className="mt-4 divide-y divide-white/15 border-t border-white/20">
-              {contactos.telefones.map((numero) => (
+              {contactos.telefones.slice(0,todos?undefined:limite).map((numero) => (
                 <Telefone key={numero} numero={numero} />
               ))}
             </ul>
+            {outros>0&&<button className="min-h-11 text-orange-300 font-medium" aria-expanded={todos} onClick={()=>expandir(!todos)}>{todos?'Mostrar menos':`Ver mais ${outros} contacto${outros===1?'':'s'}`}</button>}
           </section>
           <section className="lg:col-start-2 lg:row-start-1">
-            <h2 className="font-display text-2xl font-semibold tracking-tight">Lojas</h2>
+            <h2 className="font-display text-2xl font-semibold tracking-tight" {...props("lojas")}>{txt("lojas")}</h2>
             <ul className="mt-4 divide-y divide-white/15 border-t border-white/20">
               {contactos.moradas.map((morada) => (
                 <Morada key={morada} morada={morada} />
@@ -112,8 +119,8 @@ export function Rodape() {
             </ul>
           </section>
           <img
-            src={loja}
-            alt="Fachada azul da Zero Graus Uniformes"
+            src={visual.imagens?.loja??loja}
+            alt="Loja Zero Graus Uniformes"
             width={680}
             height={510}
             loading="lazy"
@@ -134,11 +141,11 @@ export function Rodape() {
               </a>
             ))}
           </nav>
-          <p className="text-sm text-blue-100/85">{base.cotacao} · {produtos.length} referências · Preços em meticais (MT)</p>
+          <p className="text-sm text-blue-100/85"><span {...props("cotacao")}>{txt("cotacao")}</span> · {produtos.length} referências · <span {...props("moeda")}>{txt("moeda")}</span></p>
         </div>
         <div className="flex flex-wrap justify-between gap-x-6 gap-y-2 pt-6 text-xs leading-relaxed text-blue-100/75">
-          <p>Zero Graus Serviços, EI — Prestação de serviços e uniformes.</p>
-          <p>Imagens ilustrativas. Os acabamentos podem variar consoante o modelo.</p>
+          <p {...props("empresa")}>{txt("empresa")}</p>
+          <p {...props("aviso")}>{txt("aviso")}</p>
         </div>
       </div>
     </footer>

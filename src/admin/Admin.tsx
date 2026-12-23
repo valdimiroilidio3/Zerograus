@@ -1,3 +1,5 @@
+import { Estudio } from "./Estudio";
+import { Palette, Package, Layers, Phone, Undo2, Redo2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowUp,
@@ -183,10 +185,12 @@ function trocar<T>(lista: T[], a: number, b: number) {
 function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
   const [base, setBase] = useState(edicao);
   const [e, set] = useState(base);
-  const [aba, abrir] = useState("Produtos");
+  const [aba, abrir] = useState(admin ? "Estúdio" : "Produtos");
   const [id, escolher] = useState(e.seccoes[0].id);
   const [mensagem, aviso] = useState("");
   const [ocupado, bloquear] = useState(false);
+  const [historico, guardar] = useState<Edicao[]>([]);
+  const [futuro, refazer] = useState<Edicao[]>([]);
   const alterado = e !== base;
   useEffect(() => {
     if (!alterado) return;
@@ -199,6 +203,8 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
   );
   function mudar(patch: Partial<Edicao>) {
     aviso("");
+    guardar([...historico.slice(-19), e]);
+    refazer([]);
     set({ ...e, ...patch });
   }
   function faixas(item: string, grupos: Faixa[]) {
@@ -219,7 +225,8 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
     aviso("A publicar…");
     try {
       const { data, error } = await db
-        .rpc("zg_publicar", {
+        .rpc(admin ? "zg_publicar_visual" : "zg_publicar", {
+          ...(admin ? { design: e.visual ?? {} } : {}),
           base: e.versao,
           produtos: e.artigos,
           categorias: admin ? e.seccoes : null,
@@ -235,6 +242,8 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
         return;
       }
       const nova = { ...e, ...data };
+      guardar([]);
+      refazer([]);
       setBase(nova);
       set(nova);
       aviso("Catálogo publicado.");
@@ -287,7 +296,7 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
     );
   }
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-8 pb-20">
+    <div className="mx-auto max-w-[1450px] px-4 sm:px-8 pb-20">
       <header className="linha py-5">
         <Logo />
         <div className="linha">
@@ -302,37 +311,75 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
           </button>
         </div>
       </header>
-      <div className="linha mt-8">
-        <h1>Gestão do catálogo</h1>
+      <div className="linha mt-4">
+        <h1>Estúdio Zero Graus</h1>
         <a href="/" target="_blank" rel="noopener">
           Ver catálogo ↗
         </a>
       </div>
       <nav className="linha justify-start! my-5">
-        {(admin ? ["Produtos", "Secções", "Contactos"] : ["Produtos"]).map(
-          (nome) => (
-            <button
-              key={nome}
-              disabled={ocupado}
-              aria-pressed={aba === nome}
-              onClick={() => abrir(nome)}
-            >
-              {nome}
-            </button>
-          ),
-        )}
+        {(admin
+          ? ["Estúdio", "Produtos", "Secções", "Contactos"]
+          : ["Produtos"]
+        ).map((nome) => (
+          <button
+            key={nome}
+            disabled={ocupado}
+            aria-pressed={aba === nome}
+            onClick={() => abrir(nome)}
+          >
+            {nome === "Estúdio" ? (
+              <Palette size={17} />
+            ) : nome === "Produtos" ? (
+              <Package size={17} />
+            ) : nome === "Secções" ? (
+              <Layers size={17} />
+            ) : (
+              <Phone size={17} />
+            )}
+            {nome}
+          </button>
+        ))}
       </nav>
       <div className="barra">
         <div className="linha">
-          <strong>
-            {alterado ? "Alterações por publicar" : `Versão ${base.versao}`}
-          </strong>
+          <div className="flex gap-1 items-center">
+            <button
+              disabled={ocupado || !historico.length}
+              aria-label="Desfazer"
+              onClick={() => {
+                refazer([e, ...futuro]);
+                set(historico.at(-1)!);
+                guardar(historico.slice(0, -1));
+                aviso("");
+              }}
+            >
+              <Undo2 size={16} />
+            </button>
+            <button
+              disabled={ocupado || !futuro.length}
+              aria-label="Refazer"
+              onClick={() => {
+                guardar([...historico, e]);
+                set(futuro[0]);
+                refazer(futuro.slice(1));
+                aviso("");
+              }}
+            >
+              <Redo2 size={16} />
+            </button>
+            <strong className="ml-2">
+              {alterado ? "Alterações por publicar" : `Versão ${base.versao}`}
+            </strong>
+          </div>
           <div className="linha">
             <button
               disabled={!alterado || ocupado}
               onClick={() => {
                 if (confirm("Descartar todas as alterações?")) {
                   set(base);
+                  guardar([]);
+                  refazer([]);
                   aviso("");
                 }
               }}
@@ -351,7 +398,14 @@ function Editor({ edicao, admin, sair }: Acesso & { sair: () => void }) {
         <p role="status">{mensagem}</p>
       </div>
       <fieldset disabled={ocupado} className="grid min-w-0 gap-5 mt-6">
-        {aba === "Produtos" ? (
+        {aba === "Estúdio" && admin ? (
+          <Estudio
+            e={e}
+            mudar={(visual) => mudar({ visual })}
+            bloquear={bloquear}
+            aviso={aviso}
+          />
+        ) : aba === "Produtos" ? (
           <>
             <label>
               Secção

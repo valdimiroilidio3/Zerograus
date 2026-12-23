@@ -1,3 +1,5 @@
+import {useTexto} from "./Texto";
+import {prever} from "../data/publicacao";
 import { useEffect, useLayoutEffect, useState, useRef, type PointerEvent } from "react";
 import { preload } from "react-dom";
 import casual from "../assets/images/casual.webp";
@@ -19,11 +21,21 @@ if (hover.matches)
     fetchPriority: "high",
   });
 
-const headline = ["Ano novo.", "Uniforme", "novo."];
+
 
 export function Hero() {
   const [isPortrait, setPortrait] = useState(vertical.matches);
-  const [desktop, setDesktop] = useState(hover.matches);
+  const [rato, setDesktop] = useState(hover.matches);
+  const {props,txt,visual}=useTexto();
+  const headline=[txt('linha0'),txt('linha1'),txt('linha2')];
+  const efeitos=visual.efeitos??{};
+  const fotos=visual.imagens??{};
+  const principal=isPortrait?fotos.vertical:fotos.desktop;
+  const alternativa=isPortrait?fotos.casualVertical:fotos.casual;
+  const desktop=rato && !(prever && isPortrait) && Boolean(principal)===Boolean(alternativa);
+  const troca=desktop && efeitos.troca!==false;
+  const lente=desktop && efeitos.lente!==false;
+  const casualSrc=alternativa??(isPortrait?casualPortrait:casual);
   const campaign = useRef<HTMLDivElement>(null);
   const wardrobe = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
@@ -35,7 +47,7 @@ export function Hero() {
     const panel = campaign.current;
     const control = slider.current;
     const layer = wardrobe.current;
-    if (!desktop || !panel || !control || !layer) return;
+    if (!troca || !panel || !control || !layer) return;
     const native = CSS.supports("animation-timeline: view()") && CSS.supports("animation-range: exit-crossing");
     const hero = panel.parentElement!;
     let frame = 0;
@@ -86,7 +98,7 @@ export function Hero() {
       manual.current = false;
       layer.style.removeProperty("--troca");
     };
-  }, [desktop]);
+  }, [troca]);
 
   useEffect(() => {
     const update = () => {
@@ -108,7 +120,7 @@ export function Hero() {
   useEffect(() => {
     const layer = canvas.current,
       image = photo.current;
-    if (!desktop || !layer || !image) return;
+    if (!lente || !layer || !image) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     function reset() {
       ripple.current?.dispose();
@@ -117,7 +129,7 @@ export function Hero() {
     const init = () => {
       reset();
       if (!reduced.matches && image.naturalWidth)
-        ripple.current = createRipple(layer, image);
+        ripple.current = createRipple(layer, image, visual.posicao, visual.zoom);
     };
     if (image.complete) init();
     image.addEventListener("load", init);
@@ -129,7 +141,7 @@ export function Hero() {
       reduced.removeEventListener("change", init);
       layer.removeEventListener("webglcontextlost", reset);
     };
-  }, [desktop]);
+  }, [lente,casualSrc,visual.posicao,visual.zoom]);
 
   function leave() {
     ripple.current?.leave();
@@ -159,40 +171,40 @@ export function Hero() {
   }
 
   return (
-    <section id="topo" aria-labelledby="hero-title" className="pt-14 sm:pt-16">
+    <section id="topo" data-fixo={!troca} data-sem-movimento={efeitos.movimento===false} data-sem-letras={efeitos.letras===false} aria-labelledby="hero-title" className="pt-14 sm:pt-16">
       <div
         ref={campaign}
         className="campaign"
-        onPointerMove={desktop ? reveal : undefined}
+        onPointerMove={lente ? reveal : undefined}
         onPointerLeave={leave}
         onPointerCancel={leave}
       >
         <div className="campaign-backdrop">
-          <div className="campaign-photo">
+          <div className="campaign-photo" style={{filter:visual.brilho?`brightness(${visual.brilho}%)`:undefined,scale:visual.zoom?String(visual.zoom/100):undefined,'--sombra':(visual.sombra??0)/100,'--foco':visual.posicao!=null?`${visual.posicao}%`:undefined} as React.CSSProperties}>
             <img
-              src={isPortrait ? portrait : uniforme}
-              alt="Da esquerda para a direita: aluno da Ana Mogas com cinto preto, aluna do Colégio Emmanuel com polo cinzento-claro de manga curta, emblema laranja sem fundo e calças azul-escuras, e aluna do ensino primário com camisa azul-clara e saia azul-escura com duas pregas laterais."
+              src={principal??(isPortrait ? portrait : uniforme)}
+              alt={principal?"Campanha Zero Graus":"Da esquerda para a direita: aluno da Ana Mogas com cinto preto, aluna do Colégio Emmanuel com polo cinzento-claro de manga curta, emblema laranja sem fundo e calças azul-escuras, e aluna do ensino primário com camisa azul-clara e saia azul-escura com duas pregas laterais."}
               fetchPriority="high"
               className="uniform"
             />
-            {desktop && (
+            {(troca||lente) && (
               <>
-                <div className="wardrobe" ref={wardrobe}>
+                {troca && <div className="wardrobe" ref={wardrobe}>
                   <div className="wardrobe-edge">
-                    <img src={isPortrait ? casualPortrait : casual} alt="" />
+                    <img src={casualSrc} alt="" />
                   </div>
                   <div className="wardrobe-solid">
-                    <img src={isPortrait ? casualPortrait : casual} alt="" fetchPriority="high" />
+                    <img src={casualSrc} alt="" fetchPriority="high" />
                   </div>
-                </div>
-                <img
+                </div>}
+                {lente && <><img
                   ref={photo}
-                  src={isPortrait ? casualPortrait : casual}
+                  src={casualSrc}
                   className="casual"
                   fetchPriority="high"
                   alt=""
                 />
-                <canvas ref={canvas} aria-hidden="true" />
+                <canvas ref={canvas} aria-hidden="true" /></>}
               </>
             )}
           </div>
@@ -201,7 +213,7 @@ export function Hero() {
         <div className="campaign-copy">
           <p className="u-label flex items-center gap-3">
             <span className="h-0.5 w-9 bg-orange-400" />
-            ZERO GRAUS UNIFORMES · 2027
+            <span {...props("selo")}>{txt("selo")}</span>
           </p>
           <h1
             id="hero-title"
@@ -210,8 +222,8 @@ export function Hero() {
           >
             {headline.map((line, i) => (
               <span
-                key={line}
-                className={`block whitespace-pre ${i === headline.length - 1 ? "text-orange-400" : ""}`}
+                key={i} {...props("linha"+i)}
+                className={`block whitespace-pre-wrap ${i === headline.length - 1 ? "text-orange-400" : ""}`}
                 aria-hidden="true"
               >
                 {Array.from(line, (letter, index) => (
@@ -222,14 +234,14 @@ export function Hero() {
               </span>
             ))}
           </h1>
-          <p className="campaign-summary">
-            Da camisa aos sapatos, tudo para o regresso às aulas.
+          <p {...props("frase")} className="campaign-summary">
+            {txt("frase")}
           </p>
           <a
             href="#catalogo"
             className="inline-flex items-center gap-3 rounded-full bg-[#ff832f] px-5 py-4 text-sm sm:gap-6 sm:px-7 sm:text-base font-semibold text-[#091529] transition-colors hover:bg-orange-300"
           >
-            Ver modelos e preços
+            <span {...props("botao")}>{txt("botao")}</span>
             <svg
               aria-hidden="true"
               width="20"
@@ -244,7 +256,7 @@ export function Hero() {
           </a>
         </div>
 
-        {desktop && (
+        {troca && (
           <input
             type="range"
             className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:bottom-6 focus-visible:right-6 accent-orange-400"

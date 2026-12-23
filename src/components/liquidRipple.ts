@@ -8,7 +8,7 @@ const fragment = `
 precision highp float;
 uniform sampler2D casual;
 uniform vec2 size, center, drift, imageSize;
-uniform float radius, time, strength, halfSide;
+uniform float radius, time, strength, halfSide, focusX;
 void main() {
   vec2 local = (gl_FragCoord.xy - vec2(halfSide)) * vec2(1., -1.);
   vec2 pixel = center + local;
@@ -23,8 +23,8 @@ void main() {
   float band = exp(-14.*(edge - .91)*(edge - .91));
   float alpha = 1. - smoothstep(.77, 1.13, edge + .04*wave);
   vec2 offset = normal * wave * band * radius * .025;
-  // Match object-fit: cover; object-position: right 15%.
-  vec2 uv = (pixel + (imageSize-size)*vec2(1.,.15) + offset) / imageSize;
+  // Match object-fit: cover; object-position: horizontal focus, 15% vertical.
+  vec2 uv = (pixel + (imageSize-size)*vec2(focusX,.15) + offset) / imageSize;
   vec3 color = texture2D(casual, uv).rgb;
   float glint = pow(max(0.,wave), 5.) * band;
   color += .19*glint;
@@ -34,6 +34,7 @@ void main() {
 export function createRipple(
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,
+  focusX = 100, zoom = 100,
 ) {
   const gl = canvas.getContext("webgl", {
     premultipliedAlpha: false,
@@ -75,6 +76,7 @@ export function createRipple(
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
   const location = (key: string) => gl.getUniformLocation(program, key);
+  gl.uniform1f(location("focusX"), focusX / 100);
   const center = location("center"),
     drift = location("drift"),
     radius = location("radius");
@@ -89,7 +91,7 @@ export function createRipple(
     targetX = 0,
     targetY = 0;
   // Diâmetro de 4,5 cm em unidades CSS (96 px por polegada).
-  const radiusCssPx = (2.25 * 96) / 2.54;
+  const radiusCssPx = (2.25 * 96) / 2.54 * 100 / zoom;
   // O shader só atua até 1,45 raios. Mover uma textura pequena em vez
   // de pintar um canvas do tamanho do ecrã a cada frame.
   const side = Math.ceil(3 * radiusCssPx);

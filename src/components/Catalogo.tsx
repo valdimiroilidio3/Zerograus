@@ -1,3 +1,4 @@
+import {useTexto} from "./Texto";
 import "./Catalogo.css";
 import { memo, useState, type CSSProperties } from "react";
 import { mt, type Produto } from "../data/catalogo";
@@ -73,6 +74,7 @@ export function LinhaProduto({
   faixa?: string | null;
 }) {
   const { categorias } = useDados();
+  const {props}=useTexto();
   const [aberto, setAberto] = useState(false);
   const detalhe = `${consulta ? "consulta" : "det"}-${p.id}`;
   const grupos = faixa ? p.faixas.filter((f) => f.label === faixa) : p.faixas;
@@ -83,7 +85,7 @@ export function LinhaProduto({
     return (
       <li className="flex flex-col rounded-xl border border-line bg-white/60 p-3 sm:p-5">
         <ImagemProduto id={p.id} />
-        <h4 className="font-display text-base font-semibold tracking-tight sm:text-xl">{p.nome}</h4>
+        <h4 {...props("art-"+p.id)} className="font-display text-base font-semibold tracking-tight sm:text-xl">{p.nome}</h4>
         <p className="mt-auto pt-2 text-sm text-graphite">Preço unitário</p>
         <Preco grupos={grupos} />
       </li>
@@ -93,7 +95,7 @@ export function LinhaProduto({
   const conteudo = (
     <>
       <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
-        <span className="font-display text-[1.0625rem] leading-tight text-balance font-semibold tracking-[-0.02em] text-ink sm:text-xl">
+        <span {...props("art-"+p.id)} className="font-display text-[1.0625rem] leading-tight text-balance font-semibold tracking-[-0.02em] text-ink sm:text-xl">
           {p.nome}
         </span>
         {consulta && (
@@ -203,6 +205,7 @@ const Categoria = memo(function Categoria({
   indice: number;
 }) {
   const { produtos, categorias } = useDados();
+  const {props}=useTexto();
   const { tom, acento, foto } = categorias[indice];
   const lista = produtos.filter((p) => p.categoria === id);
   const invertido = indice % 2 === 1;
@@ -221,8 +224,8 @@ const Categoria = memo(function Categoria({
             <span className="h-px w-6 bg-current" aria-hidden="true" />
             {lista.length} {lista.length === 1 ? "referência" : "referências"}
           </p>
-          <h3 className="u-display mt-4 text-[clamp(2rem,5.5vw,3.25rem)] text-[var(--acento)]">{nome}</h3>
-          <p className="mt-4 max-w-[46ch] text-[0.975rem] leading-relaxed text-graphite">{resumo}</p>
+          <h3 {...props("nome-"+id)} className="u-display mt-4 text-[clamp(2rem,5.5vw,3.25rem)] text-[var(--acento)]">{nome}</h3>
+          <p {...props("resumo-"+id)} className="mt-4 max-w-[46ch] text-[0.975rem] leading-relaxed text-graphite">{resumo}</p>
         </div>
 
         <figure className={`categoria-capa reveal lg:col-span-6 ${invertido ? "lg:order-1" : ""}`}>
@@ -258,17 +261,18 @@ const Categoria = memo(function Categoria({
 
 export function Catalogo() {
   const { ids: idsCategorias, categorias } = useDados();
+  const {props,txt}=useTexto();
   const ativa = useSecaoAtiva(idsCategorias);
 
   return (
     <section id="catalogo" className="scroll-mt-16 pt-16 sm:pt-24">
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
         <header className="catalog-title reveal">
-          <p className="u-label text-zg-ink">Catálogo</p>
+          <p {...props("etiqueta")} className="u-label text-zg-ink">{txt("etiqueta")}</p>
           <div className="mt-5 grid gap-6 lg:grid-cols-12 lg:items-end">
-            <h2 className="u-display text-[clamp(2.25rem,6vw,4.5rem)] lg:col-span-7">Modelos e preços.</h2>
-            <p className="max-w-[46ch] text-[0.975rem] leading-relaxed text-graphite lg:col-span-5">
-              Selecione um modelo para ver os tamanhos e preços em meticais.
+            <h2 {...props("titulo")} className="u-display text-[clamp(2.25rem,6vw,4.5rem)] lg:col-span-7">{txt("titulo")}</h2>
+            <p {...props("descricao")} className="max-w-[46ch] text-[0.975rem] leading-relaxed text-graphite lg:col-span-5">
+              {txt("descricao")}
             </p>
           </div>
         </header>
@@ -291,7 +295,7 @@ export function Catalogo() {
           {/* Índice lateral */}
           <aside className="relative z-10 hidden pt-16 lg:block">
             <nav className="sticky top-28" aria-label="Índice de categorias">
-              <p className="u-label border-b border-line pb-3 text-graphite">Índice</p>
+              <p {...props("indice")} className="u-label border-b border-line pb-3 text-graphite">{txt("indice")}</p>
               <ol className="mt-3">
                 {categorias.map((c) => {
                   const on = ativa === c.id;

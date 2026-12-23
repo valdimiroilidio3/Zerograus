@@ -1,3 +1,4 @@
+import { validarVisual, type Visual } from './visual.ts';
 import { categorias, produtos, contactos, type Faixa } from "./catalogo.ts";
 
 const paleta: Record<string, string[]> = {
@@ -26,6 +27,7 @@ export type Seccao = {
   foto?: string;
 };
 export type Edicao = {
+  visual?: Visual;
   versao: number;
   atualizado: string | null;
   artigos: Artigo[];
@@ -166,5 +168,5 @@ export function validar(e: Edicao): string | null {
     JSON.stringify(e.seccoes).length > 3900000
   )
     return "Fotografias demasiado grandes. Reduz o tamanho das imagens.";
-  return null;
+  return validarVisual(e.visual ?? {});
 }

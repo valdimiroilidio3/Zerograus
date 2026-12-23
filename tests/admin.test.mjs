@@ -13,6 +13,9 @@ test("Valida catálogo de origem, fotografias, contactos, contraste, preços e p
     (e) => e.artigos.find((p) => p.id === "sapatos").faixas[0].price++,
     (e) => (e.seccoes[0].tom = "#111111"),
     (e) => (e.seccoes[0] = e.seccoes[1]),
+    (e) => (e.visual = { imagens: { loja: "https://example.org/photo.jpg" } }),
+    (e) => (e.visual = { textos: { linha0: { movel: 500 } } }),
+    (e) => (e.visual = { limite: -1 }),
     (e) => e.contactos.telefones.push("123"),
   ]) {
     const edicao = structuredClone(original);
@@ -34,6 +37,18 @@ test("PostgreSQL: apenas a equipa publica; só admin altera secções e contacto
   await pg.exec(
     readFileSync("supabase/migrations/202612210001_catalogo.sql", "utf8"),
   );
+  await pg.exec(
+    readFileSync("supabase/migrations/202612210002_visual.sql", "utf8"),
+  );
+  const visual = {
+    limite: 2,
+    textos: { linha0: { texto: "Início", movel: 32 } },
+  };
+  const publicarVisual = () =>
+    pg.query("select * from zg_publicar_visual(2,$1,null,null,$2)", [
+      JSON.stringify(original.artigos),
+      JSON.stringify(visual),
+    ]);
   await pg.exec(`insert into public.zg_equipa values
     ('00000000-0000-0000-0000-000000000001','editor'),
     ('00000000-0000-0000-0000-000000000002','admin'); set role anon;`);
@@ -54,6 +69,7 @@ test("PostgreSQL: apenas a equipa publica; só admin altera secções e contacto
   await assert.rejects(pg.exec("update zg_equipa set perfil='admin'"), negado);
   assert.equal((await pg.query("select * from zg_equipa")).rows.length, 1);
   await assert.rejects(publicar(0, true), negado);
+  await assert.rejects(publicarVisual(), negado);
   const invalido = structuredClone(original.artigos);
   invalido[0].faixas[0].price = -1;
   await assert.rejects(publicar(0, false, invalido), /Produtos inválidos/);
@@ -61,8 +77,12 @@ test("PostgreSQL: apenas a equipa publica; só admin altera secções e contacto
   await assert.rejects(publicar(), /CONFLITO/);
   await pg.exec(`set test.id='00000000-0000-0000-0000-000000000002'`);
   assert.equal((await publicar(1, true)).rows[0].versao, 2);
+  assert.equal((await publicarVisual()).rows[0].versao, 3);
+  await assert.rejects(publicarVisual(), /CONFLITO/);
   await pg.exec("set role anon");
+  await assert.rejects(publicarVisual(), negado);
   const { rows } = await pg.query("select * from zg_catalogo");
   assert.equal(validar(rows[0]), null);
+  assert.deepEqual(rows[0].visual, visual);
   assert.deepEqual(rows[0].contactos, original.contactos);
 });

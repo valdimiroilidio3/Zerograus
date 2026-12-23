@@ -1,3 +1,4 @@
+import { conteudo } from "./visual";
 import {
   createContext,
   useContext,
@@ -12,6 +13,7 @@ import { categorias, produtos } from "./catalogo";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+export const prever = window.parent !== window && location.search === "?prever";
 export const privado = /^\/admin\/?$/.test(location.pathname);
 // O catálogo público nunca lê a sessão da equipa. Nenhuma chave de serviço no browser.
 export const db =
@@ -31,7 +33,7 @@ export async function ler(versao = -1) {
   if (!db) throw Error("Base de dados não configurada.");
   const { data, error } = await db
     .from("zg_catalogo")
-    .select("versao,atualizado,artigos,seccoes,contactos")
+    .select("versao,atualizado,artigos,seccoes,contactos,visual")
     .gt("versao", versao)
     .maybeSingle();
   if (error) throw Error("Não foi possível consultar o catálogo.");
@@ -48,8 +50,11 @@ export async function ler(versao = -1) {
 }
 
 function preparar(e: Edicao) {
+  const visual = e.visual ?? {};
   const secoes = e.seccoes.map((c, i) => ({
     ...categorias.find((x) => x.id === c.id)!,
+    nome: conteudo(visual, "nome-" + c.id),
+    resumo: conteudo(visual, "resumo-" + c.id),
     tom: c.tom,
     acento: c.acento,
     legenda: c.legenda,
@@ -58,9 +63,16 @@ function preparar(e: Edicao) {
   }));
   const artigos = e.artigos.map((a) => {
     const p = produtos.find((x) => x.id === a.id)!;
-    return { ...p, faixas: a.faixas, foto: a.foto, alt: a.alt };
+    return {
+      ...p,
+      nome: conteudo(visual, "art-" + a.id),
+      faixas: a.faixas,
+      foto: a.foto,
+      alt: a.alt,
+    };
   });
   return {
+    visual,
     categorias: secoes,
     ids: secoes.map((c) => c.id),
     produtos: artigos,
@@ -80,6 +92,48 @@ export const useDados = () => useContext(Dados);
 export function Publicacao({ children }: { children: ReactNode }) {
   const [edicao, setEdicao] = useState(original);
   useEffect(() => {
+    if (prever) {
+      document.documentElement.classList.add("prever");
+      const receber = (ev: MessageEvent) => {
+        if (
+          ev.source !== parent ||
+          ev.origin !== location.origin ||
+          ev.data?.tipo !== "edicao"
+        )
+          return;
+        setEdicao(ev.data.edicao);
+        if (ev.data.alvo)
+          requestAnimationFrame(() => {
+            const el = document.getElementById(ev.data.alvo);
+            if (el)
+              window.scrollTo({
+                top:
+                  window.scrollY +
+                  el.getBoundingClientRect().top -
+                  (el.id === "topo" ? 0 : el.id === "contactos" ? 64 : 128),
+                behavior: "instant",
+              });
+          });
+      };
+      const selecionar = (ev: MouseEvent) => {
+        const el = (ev.target as Element).closest<HTMLElement>("[data-texto]");
+        if (el) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          parent.postMessage(
+            { tipo: "selecionar", campo: el.dataset.texto },
+            location.origin,
+          );
+        } else if ((ev.target as Element).closest("a")) ev.preventDefault();
+      };
+      window.addEventListener("message", receber);
+      document.addEventListener("click", selecionar, true);
+      parent.postMessage({ tipo: "pronto" }, location.origin);
+      return () => {
+        window.removeEventListener("message", receber);
+        document.removeEventListener("click", selecionar, true);
+      };
+    }
     if (!db) return;
     let ativo = true;
     let versao = 0;

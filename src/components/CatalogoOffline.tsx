@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CircleCheck, Download, WifiOff } from "lucide-react";
 
-import { useDados } from "../data/publicacao";
+import { useDados, prever } from "../data/publicacao";
 
 type PedidoInstalacao = Event & { prompt(): Promise<unknown> };
 const formato = new Intl.DateTimeFormat("pt-MZ", {
@@ -23,6 +23,7 @@ export function CatalogoOffline() {
     (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
   useEffect(() => {
+    if(prever) return;
     let ativo = true;
     const rede = () => setOnline(navigator.onLine);
     const oferecer = (evento: Event) => {

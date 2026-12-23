@@ -288,9 +288,10 @@
 }
 
 /* Na fotografia vertical, reservar o chão para a mensagem da campanha. */
-@media (max-aspect-ratio: 1/1) and (pointer: coarse) {
+@media (max-aspect-ratio: 1/1) {
+  #topo[data-fixo=true] {
   .campaign-photo .uniform {
-    object-position: center max(-15vw, min(0px, 72svh - var(--header) - 161vw));
+    object-position: var(--foco,center) max(-15vw, min(0px, 72svh - var(--header) - 161vw));
   }
   .campaign-copy {
     padding-block: 0 max(1.6svh, env(safe-area-inset-bottom));
@@ -308,4 +309,16 @@
     line-height: 1.35;
   }
   .campaign-copy a { padding-block: .75rem; }
+  }
 }
+#topo[data-fixo=true] { --percurso:0px }
+#topo[data-fixo=true] .campaign {position:relative;top:auto}
+#topo[data-sem-movimento=true] :is(.campaign-photo,.campaign-copy){animation:none;position:absolute}
+#topo[data-sem-movimento=true] .campaign-backdrop {inset:0}
+#topo[data-sem-movimento=true] .campaign-photo {height:100%}
+#topo[data-sem-movimento=true] .campaign-copy {position:relative}
+#topo[data-sem-letras=true] .hero-letter > span {transition:none;transform:none;color:inherit}
+.campaign-photo::after {background-color:rgb(0 0 0 / var(--sombra,0))}
+.campaign-photo img {object-position:var(--foco,right) 15%}
+.campaign-copy {min-width:0;max-width:100%}
+.campaign-copy h1 > span {white-space:pre-wrap}

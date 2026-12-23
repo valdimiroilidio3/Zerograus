@@ -21,3 +21,9 @@ O endereço `/admin` serve o formulário de entrada, sem links no catálogo púb
 ## Verificação local
 
 `npm ci`, `npx tsc --noEmit`, `npm run build`, `node --experimental-strip-types --test tests/*.test.mjs`. Os testes de permissões executam a migração em PostgreSQL local (PGlite) com identidades simuladas, sem chamar o projeto real.
+
+## Estúdio visual
+
+Aplicar também `supabase/migrations/202612210002_visual.sql` após a migração inicial. Esta versão mantém a função anterior para os editores; só os administradores podem publicar o campo `visual`. A publicação do design e dos dados é atómica. As imagens já preparadas para a web são guardadas na mesma edição, não as fotografias originais.
+
+Em **Estúdio**, selecionar um texto na pré-visualização ou escolher **Área → Elemento**. Os campos de tamanho vazios usam os valores responsivos originais. **Hero** permite substituir a campanha, alternar os efeitos ou usar apenas a imagem de uniforme. Para manter a comparação, enviar fotografias alinhadas de ambas as versões. **Rodapé** controla a fotografia, o fundo e o número de contactos inicialmente visíveis. Os restantes números continuam públicos em «Ver mais». Desfazer e refazer operam sobre as últimas 20 alterações da sessão antes de publicar. A pré-visualização não publica nem guarda rascunhos no dispositivo.

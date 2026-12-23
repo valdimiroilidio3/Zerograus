@@ -207,3 +207,8 @@ body {
   outline: 1px solid #31587e;
   outline-offset: 0;
 }
+@media (width < 768px) { [data-movel="sim"] {font-size:var(--movel) !important} }
+@media (width >= 768px) { [data-pc="sim"] {font-size:var(--pc) !important} }
+[data-texto]{overflow-wrap:anywhere}
+html.prever [data-texto]:hover {outline:2px dashed #ff8538; outline-offset:3px; cursor:text;pointer-events:auto}
+html.prever .campaign-copy{pointer-events:auto}

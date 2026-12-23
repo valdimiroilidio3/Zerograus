@@ -154,3 +154,103 @@
 .gestao .ficheiro:focus-within {
   outline: 2px solid #e4501b;
 }
+.gestao .estudio {
+  display: grid;
+  grid-template-columns: minmax(285px, 360px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.gestao .monitor {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 90px;
+  border-radius: 24px;
+  background: #e3eaf3;
+  padding: 16px;
+  min-width: 0;
+}
+.gestao .visor {
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  border-radius: 14px;
+}
+.gestao iframe {
+  flex: none;
+  max-width: none;
+  transform-origin: top center;
+  border: 0;
+  background: white;
+}
+.gestao textarea {
+  resize: vertical;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #c9d5e5;
+  font-size: 16px;
+  font-weight: 400;
+}
+.gestao .interruptor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.gestao .interruptor input {
+  width: 20px;
+  min-height: 20px;
+  accent-color: #184880;
+}
+.gestao input[type="range"] {
+  padding: 0;
+  min-height: 22px;
+  accent-color: #154fa3;
+}
+.gestao .estudio .cartao {
+  padding: 18px;
+  gap: 15px;
+}
+.gestao .estudio .ficheiro {
+  padding-inline: 6px;
+}
+.gestao nav button {
+  border-radius: 999px;
+  padding-inline: 16px;
+}
+.gestao .barra {
+  z-index: 3;
+}
+.gestao .barra button.principal:enabled {
+  background: #c4400f;
+  color: white;
+}
+@media (max-width: 780px) {
+  .gestao .estudio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .gestao .monitor {
+    grid-column: 1;
+    position: relative;
+    top: auto;
+    padding: 10px;
+  }
+  .gestao .barra .linha {
+    gap: 5px;
+  }
+  .gestao .barra > .linha > strong {
+    font-size: 12px;
+  }
+  .gestao nav.linha {
+    gap: 5px;
+  }
+  .gestao nav button {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .gestao .linha header {
+    gap: 8px;
+  }
+}

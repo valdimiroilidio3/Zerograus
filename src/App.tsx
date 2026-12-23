@@ -1,3 +1,4 @@
+import {prever} from "./data/publicacao";
 import { useCallback, useEffect, useState } from "react";
 import { Catalogo } from "./components/Catalogo";
 import { Hero } from "./components/Hero";
@@ -7,7 +8,7 @@ import { Rodape } from "./components/Rodape";
 import { useReveal } from "./hooks/useReveal";
 
 export default function App() {
-  const [intro, setIntro] = useState(true);
+  const [intro, setIntro] = useState(!prever);
   const terminarIntro = useCallback(() => setIntro(false), []);
 
   useReveal();
