@@ -13,6 +13,7 @@ const __dirname = path.dirname(__filename);
 export default defineConfig({
   // Só as descrições acessíveis são públicas, não as notas editoriais e fontes.
   define: {
+    __CATALOGO_PUBLICADO__: JSON.stringify(new Date().toISOString()),
     __ALT_PRODUTOS__: JSON.stringify(
       Object.fromEntries(Object.entries(referencias).map(([id, foto]) => [id, foto.alt])),
     ),

@@ -3,3 +3,8 @@ dist/
 
 # Restaurar com npx skills install
 .agents/skills/apple-design/
+
+# Configuração local da base de dados
+.env
+.env.*
+!.env.example

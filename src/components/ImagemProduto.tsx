@@ -1,3 +1,5 @@
+import { useDados } from "../data/publicacao";
+
 declare const __ALT_PRODUTOS__: Record<string, string>;
 
 const imagens = import.meta.glob<string>("../assets/produtos/*.webp", {
@@ -5,9 +7,14 @@ const imagens = import.meta.glob<string>("../assets/produtos/*.webp", {
   import: "default",
 });
 
+export function originalProduto(id: string) {
+  return imagens[`../assets/produtos/${id}.webp`];
+}
+
 export function ImagemProduto({ id, miniatura = false }: { id: string; miniatura?: boolean }) {
-  const src = imagens[`../assets/produtos/${id}.webp`];
-  const alt = __ALT_PRODUTOS__[id];
+  const produto = useDados().produtos.find(p => p.id === id);
+  const src = produto?.foto ?? originalProduto(id);
+  const alt = produto?.alt ?? (produto?.foto ? produto.nome : undefined) ?? __ALT_PRODUTOS__[id];
   if (!src || !alt) return null;
 
   if (miniatura) {

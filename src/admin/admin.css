@@ -1,0 +1,156 @@
+.gestao {
+  min-height: 100svh;
+  background: #f3f5f9;
+  color: #0e2e5c;
+  font-size: 14px;
+}
+.gestao .login {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: 18px;
+  background:
+    radial-gradient(ellipse at top left, #e0ecfb, transparent 65%), #faf8f5;
+}
+.gestao .login form {
+  width: min(100%, 410px);
+  padding: clamp(22px, 5vw, 38px);
+  gap: 22px;
+}
+.gestao .login .marca {
+  margin-bottom: 15px;
+}
+.gestao h1,
+.gestao h2 {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+.gestao h1 {
+  font-size: clamp(29px, 4vw, 38px);
+}
+.gestao h2 {
+  font-size: 22px;
+}
+.gestao .linha {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.gestao .cartao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: clamp(14px, 3vw, 26px);
+  background: white;
+  border: 1px solid #dfe6ef;
+  border-radius: 22px;
+  box-shadow: 0 4px 18px #16345e06;
+}
+.gestao label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.gestao input,
+.gestao select {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #c9d5e5;
+  background: white;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-weight: 400;
+  font-size: 16px;
+  color: #18263a;
+}
+.gestao input[type="color"] {
+  width: 88px;
+  padding: 4px;
+  cursor: pointer;
+}
+.gestao button,
+.gestao .ficheiro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #d9e2ed;
+  background: white;
+  color: #183660;
+  border-radius: 12px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 11px;
+  cursor: pointer;
+  font-weight: 550;
+}
+.gestao button:hover:not(:disabled),
+.gestao .ficheiro:hover {
+  border-color: #38639b;
+  background: #e6efff;
+  color: #0e2e5c;
+}
+.gestao button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.gestao button.principal,
+.gestao button[aria-pressed="true"] {
+  background: #0e2e5c;
+  color: white;
+  border-color: transparent;
+}
+.gestao a {
+  color: #154fa3;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gestao .barra {
+  position: sticky;
+  top: 0;
+  background: #f3f5f9f7;
+  padding: 10px 0;
+  z-index: 1;
+  border-block: 1px solid #dce4ed;
+}
+.gestao [role="status"]:not(:empty),
+.gestao [role="alert"] {
+  color: #9c3915;
+  font-weight: 550;
+  margin-top: 6px;
+}
+.gestao .foto {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.gestao .foto img {
+  width: 136px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.gestao .foto .capa {
+  width: 205px;
+  aspect-ratio: 1.5;
+}
+.gestao .ficheiro {
+  position: relative;
+  overflow: hidden;
+}
+.gestao .ficheiro input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.gestao .ficheiro:focus-within {
+  outline: 2px solid #e4501b;
+}

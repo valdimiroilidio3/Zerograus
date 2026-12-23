@@ -1,11 +1,10 @@
 import "./Catalogo.css";
-import { memo, useState } from "react";
-import { categorias, mt, produtos, type Produto } from "../data/catalogo";
+import { memo, useState, type CSSProperties } from "react";
+import { mt, type Produto } from "../data/catalogo";
 import { ImagemProduto } from "./ImagemProduto";
 import { img } from "../data/imagens";
 import { useSecaoAtiva } from "../hooks/useReveal";
-
-const idsCategorias = categorias.map((c) => c.id);
+import { useDados } from "../data/publicacao";
 
 function Preco({ grupos }: { grupos: Produto["faixas"] }) {
   const valores = grupos.map((f) => f.price);
@@ -73,6 +72,7 @@ export function LinhaProduto({
   consulta?: boolean;
   faixa?: string | null;
 }) {
+  const { categorias } = useDados();
   const [aberto, setAberto] = useState(false);
   const detalhe = `${consulta ? "consulta" : "det"}-${p.id}`;
   const grupos = faixa ? p.faixas.filter((f) => f.label === faixa) : p.faixas;
@@ -202,11 +202,13 @@ const Categoria = memo(function Categoria({
   resumo: string;
   indice: number;
 }) {
+  const { produtos, categorias } = useDados();
+  const { tom, acento, foto } = categorias[indice];
   const lista = produtos.filter((p) => p.categoria === id);
   const invertido = indice % 2 === 1;
 
   return (
-    <section id={id} className="categoria scroll-mt-32 pt-12 lg:scroll-mt-24 lg:pt-16">
+    <section id={id} style={{ "--tom": tom, "--acento": acento } as CSSProperties} className="categoria scroll-mt-32 pt-12 lg:scroll-mt-24 lg:pt-16">
       <div className="categoria-fundo" aria-hidden="true">
         <svg className="categoria-onda" viewBox="0 0 1440 120" preserveAspectRatio="none">
           <path fill="currentColor" d="M0 68 C240 160 430 -50 780 30 S1190 126 1440 42 V120 H0Z" />
@@ -226,7 +228,7 @@ const Categoria = memo(function Categoria({
         <figure className={`categoria-capa reveal lg:col-span-6 ${invertido ? "lg:order-1" : ""}`}>
           <div className="overflow-clip rounded-xl">
             <img
-              src={img(imagem)}
+              src={foto ?? img(imagem)}
               alt={legenda}
               width={1128}
               height={752}
@@ -255,6 +257,7 @@ const Categoria = memo(function Categoria({
 });
 
 export function Catalogo() {
+  const { ids: idsCategorias, categorias } = useDados();
   const ativa = useSecaoAtiva(idsCategorias);
 
   return (

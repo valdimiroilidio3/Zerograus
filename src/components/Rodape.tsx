@@ -1,10 +1,12 @@
+import { CatalogoOffline } from "./CatalogoOffline";
 import { ArrowUp } from "lucide-react";
 import appleMaps from "../assets/icons/apple-maps.webp";
 import googleMaps from "../assets/icons/google-maps.webp";
 import telefone from "../assets/icons/telefone.webp";
 import whatsapp from "../assets/icons/whatsapp.webp";
 import loja from "../assets/images/loja.webp";
-import { contactos, produtos } from "../data/catalogo";
+import { useDados } from "../data/publicacao";
+import { contactos as base } from "../data/catalogo";
 import { Logo } from "./Logo";
 
 const acaoContacto =
@@ -12,7 +14,7 @@ const acaoContacto =
 
 function Morada({ morada }: { morada: string }) {
   const [loja, ...endereco] = morada.split(", ");
-  const local = encodeURIComponent(`${contactos.marca}, ${morada}`);
+  const local = encodeURIComponent(`${base.marca}, ${morada}`);
   const mapas = [
     {
       nome: "Google Maps",
@@ -74,6 +76,7 @@ function Telefone({ numero }: { numero: string }) {
 }
 
 export function Rodape() {
+  const { contactos, produtos } = useDados();
   return (
     <footer id="contactos" className="scroll-mt-16 bg-linear-to-br from-zg-deep to-[#061932] text-paper">
       <div className="mx-auto max-w-[1400px] px-5 pt-10 pb-7 sm:px-8 lg:px-12 lg:pt-14">
@@ -118,6 +121,7 @@ export function Rodape() {
           />
         </div>
 
+        <CatalogoOffline />
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-white/20 py-5">
           <nav aria-label="Rodapé" className="flex flex-wrap gap-x-5 sm:gap-x-7">
             {[
@@ -130,7 +134,7 @@ export function Rodape() {
               </a>
             ))}
           </nav>
-          <p className="text-sm text-blue-100/85">{contactos.cotacao} · {produtos.length} referências · Preços em meticais (MT)</p>
+          <p className="text-sm text-blue-100/85">{base.cotacao} · {produtos.length} referências · Preços em meticais (MT)</p>
         </div>
         <div className="flex flex-wrap justify-between gap-x-6 gap-y-2 pt-6 text-xs leading-relaxed text-blue-100/75">
           <p>Zero Graus Serviços, EI — Prestação de serviços e uniformes.</p>

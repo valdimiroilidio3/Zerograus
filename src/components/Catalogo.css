@@ -1,15 +1,3 @@
-/* Paleta das capas: fundo suave e contraste para o número da categoria. */
-#calcas    { --tom: #e4e9f1; --acento: #365378; }
-#saias     { --tom: #dcefe3; --acento: #226046; }
-#calcotes  { --tom: #d6eaff; --acento: #145c94; }
-#camisas   { --tom: #f0f6fb; --acento: #3d5977; }
-#treino    { --tom: #f9ded3; --acento: #963c22; }
-#polos     { --tom: #fff0cb; --acento: #80530c; }
-#tshirts   { --tom: #d4eceb; --acento: #14605f; }
-#puloveres { --tom: #f2e4d8; --acento: #74462f; }
-#sapatos   { --tom: #e0eae6; --acento: #305c54; }
-#acessorios { --tom: #ffe3c6; --acento: #94420d; }
-
 #catalogo {
   overflow-x: clip;
   --onda: clamp(3.25rem, 9vw, 8rem);
